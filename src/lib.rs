@@ -1,27 +1,32 @@
 //! API client for Splicewire.
 //!
-//! This file and [`runtime`] are written by hand. The services, inputs and types are generated from the API's
-//! OpenAPI description into `src/api/` and are never edited there.
+//! This file and [`runtime`] are written by hand. The services, inputs and types in [`api`] are generated from the
+//! API's OpenAPI description and are never edited there.
 //!
 //! ```no_run
-//! use splicewire_connector::{Client, Method, Request};
+//! use splicewire_connector::Client;
+//! use splicewire_connector::api::tags::ListTagInput;
 //!
 //! # async fn example() -> Result<(), splicewire_connector::Error> {
 //! let client = Client::builder("https://api.example.test")
 //!     .token("a-personal-access-token")
 //!     .build()?;
 //!
-//! let mut request = Request::new(Method::Get, "/api/v1/tags");
-//! request.query("page", &2_i64);
+//! let input = ListTagInput {
+//!     per_page: Some(50),
+//!     ..Default::default()
+//! };
 //!
-//! let response = client.send(request).await?;
-//! println!("{} {}", response.status, response.text());
+//! for tag in client.tags().list_tag(input).await? {
+//!     println!("{} {}", tag.id, tag.name);
+//! }
 //! # Ok(())
 //! # }
 //! ```
 
 #![forbid(unsafe_code)]
 
+pub mod api;
 pub mod runtime;
 
 /// Compiles the README's examples with the doctests, so they cannot drift from the code.

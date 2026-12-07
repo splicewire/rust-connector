@@ -10,8 +10,8 @@ The crate has two halves:
   `splicewire/laravel-connector`. It holds one module per domain, with its types, enums and
   refusals.
 
-The generated half is not in this repository yet. Until it lands, a caller builds each request by
-hand, as below.
+`MANIFEST.json` lists the generated files and says which version of the contract they were written
+to.
 
 Both halves follow one set of rules, the client contract in `splicewire/laravel-beam`:
 `docs/go-and-rust-client-contract.md`. The Go client, `splicewire/go-connector`, follows the same
@@ -19,17 +19,47 @@ contract.
 
 ## Use
 
+Each domain of the API is a service on the client. A method takes the path arguments in order,
+then one input value when the operation has a body or query arguments:
+
 ```rust
-use splicewire_connector::{Client, Error, Method, Request};
+use splicewire_connector::api::tags::ListTagInput;
+use splicewire_connector::{Client, Error};
 
 async fn tags(token: &str) -> Result<(), Error> {
     let client = Client::builder("https://api.example.test").token(token).build()?;
 
-    let mut request = Request::new(Method::Get, "/api/v1/tags");
-    request.query("page", &2_i64);
+    let input = ListTagInput {
+        per_page: Some(50),
+        ..Default::default()
+    };
 
+    for tag in client.tags().list_tag(input).await? {
+        println!("{} {}", tag.id, tag.name);
+    }
+
+    Ok(())
+}
+```
+
+An optional member left as `None` is not sent, or is sent as the default the API documents. An
+input with a required member has `new(…)` in place of `Default`.
+
+Every request also has a function in its module that returns it unsent, so a caller can read or
+change a request before sending it. A request the generated half does not cover is built by hand:
+
+```rust
+use splicewire_connector::api::tags::{self, ListTagInput};
+use splicewire_connector::{Client, Error, Method, Request};
+
+async fn raw(client: &Client) -> Result<(), Error> {
+    let request = tags::list_tag(ListTagInput::default())?;
     let response = client.send(request).await?;
     println!("{} {}", response.status, response.text());
+
+    let mut request = Request::new(Method::Get, "/beam/taxonomy/tags");
+    request.query("page", &2_i64);
+    client.send(request).await?;
 
     Ok(())
 }
@@ -93,13 +123,14 @@ async fn lists_tags() {
 
 ## Prove a change
 
-All four must pass:
+All five must pass:
 
 ```bash
 cargo build
 cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 cargo test
+RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
 ```
 
 The tests use no network. Most send through a `Recorder`. The ones in `tests/runtime/loopback.rs`

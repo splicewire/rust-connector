@@ -1,0 +1,43 @@
+{
+    "stack": "splicewire-client-rust",
+    "contract": 1,
+    "counts": {
+        "services": 24,
+        "requests": 96,
+        "methods": 101,
+        "types": 87,
+        "enums": 14,
+        "refusals": 1,
+        "untypedFields": 93,
+        "droppedParameters": 7
+    },
+    "files": [
+        "src/api/assessments.rs",
+        "src/api/auth.rs",
+        "src/api/compositions.rs",
+        "src/api/context_scopes.rs",
+        "src/api/determination.rs",
+        "src/api/embeddings.rs",
+        "src/api/entity_governance_rules.rs",
+        "src/api/enums.rs",
+        "src/api/evidence.rs",
+        "src/api/extensions.rs",
+        "src/api/fragments.rs",
+        "src/api/grounding.rs",
+        "src/api/guest_tokens.rs",
+        "src/api/intake.rs",
+        "src/api/media.rs",
+        "src/api/mod.rs",
+        "src/api/models.rs",
+        "src/api/obligations.rs",
+        "src/api/registrations.rs",
+        "src/api/satellite_invocables.rs",
+        "src/api/schemas.rs",
+        "src/api/section_revisions.rs",
+        "src/api/studio.rs",
+        "src/api/tags.rs",
+        "src/api/tenant_broker.rs",
+        "src/api/thread.rs",
+        "src/api/types.rs"
+    ]
+}
