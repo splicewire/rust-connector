@@ -139,11 +139,29 @@ RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
 
 The tests use no network. Most send through a `Recorder`. The ones in `tests/runtime/loopback.rs`
 send the default transport's bytes to a listener on `127.0.0.1` and read them back. `cargo test`
-also compiles every example in this file.
+also compiles every example in this file, and builds `examples/live_proof.rs` without running it.
 
 `cargo test --test conformance` runs the wire replay alone: one test for each domain, each failing
 with the cases whose request is not the one the PHP client sent. Add `-- --show-output` to see how
 many cases each domain replayed.
+
+## Prove it against a server
+
+`examples/live_proof.rs` is the one program here that uses a network. It signs in, creates a
+thread, reads it back as a typed list and as a single record, deletes it, and checks that a call
+without a token and a call for the deleted thread are both refused:
+
+```bash
+SPLICEWIRE_BASE_URL=http://acme.example.localhost:8000 \
+SPLICEWIRE_EMAIL=someone@example.test \
+SPLICEWIRE_PASSWORD=... \
+cargo run --example live_proof
+```
+
+`SPLICEWIRE_BASE_URL` is the host of the tenant the account belongs to. Point it at a fresh install
+or a worktree host, never at a site that holds real data, because it signs in and it creates and
+deletes one thread. It prints one line for each step. It exits with 1 at the first step that does
+not hold and with 2 when a variable is missing. It never prints the token or a response body.
 
 ## Requirements
 

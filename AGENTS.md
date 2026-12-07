@@ -11,6 +11,7 @@ rules, and a rule changes in the contract first.
 |---|---|
 | `src/runtime/`, `src/lib.rs`, `tests/runtime/`, `Cargo.toml` | Written by hand. Edit here. |
 | `tests/conformance/main.rs`, `tests/conformance/replay.rs` | Written by hand. Edit here. |
+| `examples/` | Written by hand. Edit here. |
 | `src/api/`, `tests/conformance/table.rs`, `MANIFEST.json` | Generated. Never edit by hand. |
 | `conformance/cases/` | Recorded from the PHP client. Never edit by hand. |
 
@@ -48,6 +49,15 @@ RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
 Tests never use the network. Send through `Recorder`, or through a listener on `127.0.0.1` as
 `tests/runtime/loopback.rs` does. Each rule of the contract has a test named for the rule; a new
 rule gets one.
+
+`examples/live_proof.rs` is the one program that uses a network, and it is run by hand, never by
+a test: the README says how. Run it only against a fresh install or a worktree host, because it
+signs in and it creates and deletes one thread. It must never print the token or a response body.
+It calls the generated `auth` and `thread` services, so the checks above compile it against the
+generated code this repo commits. If regenerating renames or removes a method it calls, change the
+example to match and run it again; the proof in `splicewire/laravel-beam`
+(`composer polyglot:rust-client`) leaves `examples/` out when it builds the crate with any other
+model's generated code.
 
 `cargo test` also replays the wire corpus (`cargo test --test conformance` runs that alone, and
 `-- --show-output` adds how many cases each domain replayed). There is one test for each domain.
