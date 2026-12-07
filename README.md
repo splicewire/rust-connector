@@ -91,9 +91,13 @@ fn guest(guest_token: &str) -> Result<Client, Error> {
   a method returns. `Error::Config` says what is wrong with a client or an argument before
   anything is sent.
 - **Timeouts.** A request may take 180 seconds, with 10 seconds to connect. Change the first with
-  `.timeout(duration)`. Dropping the future cancels the request.
+  `.timeout(duration)`; a limit of nothing is refused. Dropping the future cancels the request.
 - **Your own HTTP client.** `.reqwest(client)` sends through a `reqwest::Client` you built.
   `.transport(transport)` replaces the transport altogether; a custom transport owns its timeouts.
+- **No redirect is followed** by the client this crate builds. A 3xx comes back as `Error::Api`
+  with its `Location` header readable. Following one would send a guest token on to whatever host
+  the redirect names, and would send a `POST` again as a `GET`. A client you pass with `.reqwest`
+  keeps its own behaviour.
 - **TLS** is verified by the client this crate builds, and no setting turns that off. A client you
   pass with `.reqwest` keeps its own settings.
 

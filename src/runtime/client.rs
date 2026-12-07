@@ -141,7 +141,8 @@ impl ClientBuilder {
         self
     }
 
-    /// Limits a whole request. The default is 180 seconds, with 10 seconds to connect.
+    /// Limits a whole request. The default is 180 seconds, with 10 seconds to connect. A limit of nothing is refused
+    /// when the client is built.
     pub fn timeout(mut self, timeout: Duration) -> Self {
         self.timeout = Some(timeout);
         self
@@ -150,6 +151,10 @@ impl ClientBuilder {
     /// Builds the client, or says what is wrong with the settings.
     pub fn build(self) -> Result<Client, Error> {
         let base_url = base_url(&self.base_url)?;
+
+        if self.timeout.is_some_and(|limit| limit.is_zero()) {
+            return Err(Error::config("the timeout has to be longer than nothing"));
+        }
 
         let auth = match (self.token, self.guest_token) {
             (Some(_), Some(_)) => {
@@ -177,9 +182,12 @@ impl ClientBuilder {
                 timeout: self.timeout,
             }),
             (None, None) => {
+                // No redirect is followed. Following one would send a guest token on to whatever host the redirect
+                // names, and would send a POST again as a GET. A 3xx comes back as it is, for the client to judge.
                 let client = reqwest::Client::builder()
                     .connect_timeout(DEFAULT_CONNECT_TIMEOUT)
                     .timeout(self.timeout.unwrap_or(DEFAULT_TIMEOUT))
+                    .redirect(reqwest::redirect::Policy::none())
                     .build()
                     .map_err(|error| {
                         Error::config(format!("the HTTP client could not be built: {error}"))
@@ -201,16 +209,14 @@ impl ClientBuilder {
 }
 
 /// The base URL without its trailing `/`, once it is known to be an absolute `http` or `https` URL with nothing after
-/// the path.
+/// the path. No error here repeats the URL, which may hold what the caller should not have put in it.
 fn base_url(given: &str) -> Result<String, Error> {
     let trimmed = given.trim().trim_end_matches('/');
     let parsed = reqwest::Url::parse(trimmed)
-        .map_err(|error| Error::config(format!("the base URL {given:?} is not a URL: {error}")))?;
+        .map_err(|error| Error::config(format!("the base URL is not a URL: {error}")))?;
 
     if !matches!(parsed.scheme(), "http" | "https") || parsed.host_str().is_none() {
-        return Err(Error::config(format!(
-            "the base URL {given:?} is not an http or https URL"
-        )));
+        return Err(Error::config("the base URL is not an http or https URL"));
     }
 
     if !parsed.username().is_empty() || parsed.password().is_some() {
@@ -220,9 +226,9 @@ fn base_url(given: &str) -> Result<String, Error> {
     }
 
     if parsed.query().is_some() || parsed.fragment().is_some() {
-        return Err(Error::config(format!(
-            "the base URL {given:?} cannot carry a query string or a fragment"
-        )));
+        return Err(Error::config(
+            "the base URL cannot carry a query string or a fragment",
+        ));
     }
 
     Ok(trimmed.to_owned())

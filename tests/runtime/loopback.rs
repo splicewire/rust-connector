@@ -235,6 +235,46 @@ async fn the_default_transport_returns_an_error_status_for_the_client_to_judge()
     server.join().expect("the listener finished");
 }
 
+/// The rule is about the client the runtime builds, so this test sends through that client and not through `direct`.
+/// A machine whose proxy settings cover `127.0.0.1` has to exempt it to run this test.
+#[tokio::test]
+async fn the_client_the_runtime_builds_does_not_follow_a_redirect() {
+    for (method, sent) in [(Method::Get, "get"), (Method::Post, "post")] {
+        let (base_url, server) = answering(concat!(
+            "HTTP/1.1 302 Found\r\n",
+            "Location: /api/v1/elsewhere\r\n",
+            "Content-Length: 0\r\n",
+            "Connection: close\r\n",
+            "\r\n",
+        ));
+
+        let client = Client::guest(&base_url, "guest-123").unwrap();
+
+        let error = client
+            .send(Request::new(method, "/api/v1/tags"))
+            .await
+            .unwrap_err();
+
+        // The listener serves one connection. A client that followed the redirect would not get this answer back.
+        assert!(matches!(error, Error::Api(_)), "{sent}: {error:?}");
+        assert_eq!(error.status(), Some(302), "{sent}");
+        assert_eq!(
+            error.response().and_then(|r| r.header("location")),
+            Some("/api/v1/elsewhere"),
+            "{sent}"
+        );
+
+        let received = server.join().expect("the listener finished");
+        let (head, _) = head_and_body(&received);
+
+        assert!(
+            head.starts_with(&format!("{sent} /api/v1/tags http/1.1\r\n")),
+            "{head}"
+        );
+        assert!(head.contains("x-guest-token: guest-123"), "{head}");
+    }
+}
+
 #[tokio::test]
 async fn a_request_that_outlives_its_timeout_is_a_transport_error() {
     let (release, released) = mpsc::channel();

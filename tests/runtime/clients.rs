@@ -150,6 +150,21 @@ fn a_base_url_that_is_not_an_http_url_is_refused() {
 }
 
 #[test]
+fn a_base_url_that_is_refused_is_not_repeated() {
+    for given in [
+        "https://api.example.test?api_key=hunter2-in-the-query",
+        "ftp://hunter2-in-the-host.example.test",
+        "https://user:hunter2-in-the-password@api.example.test",
+        "https://user:hunter2-in-a-url-that-does-not-parse@api.example.test:port",
+    ] {
+        let message = config_message(Client::builder(given).build());
+
+        assert!(message.contains("base URL"), "{message}");
+        assert!(!message.contains("hunter2"), "{message}");
+    }
+}
+
+#[test]
 fn a_base_url_with_a_query_or_a_fragment_is_refused() {
     for given in [
         "https://api.example.test?x=1",
@@ -197,6 +212,20 @@ fn a_custom_transport_owns_its_timeouts() {
     );
 
     assert!(message.contains("owns its timeouts"), "{message}");
+}
+
+#[test]
+fn a_timeout_of_nothing_is_refused() {
+    let message = config_message(Client::builder(BASE_URL).timeout(Duration::ZERO).build());
+    assert!(message.contains("longer than nothing"), "{message}");
+
+    let message = config_message(
+        Client::builder(BASE_URL)
+            .reqwest(reqwest::Client::new())
+            .timeout(Duration::ZERO)
+            .build(),
+    );
+    assert!(message.contains("longer than nothing"), "{message}");
 }
 
 #[test]
