@@ -127,10 +127,10 @@ impl fmt::Debug for Refused {
 
 /// A refusal an operation declares: a response with this status whose body is a JSON object holding every required
 /// member decodes to `T`.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub struct Refusal {
     status: u16,
-    required: &'static [&'static str],
+    required: Vec<&'static str>,
     type_name: &'static str,
     decode: fn(&Value) -> Option<Box<dyn Any + Send + Sync>>,
 }
@@ -143,7 +143,7 @@ impl Refusal {
     {
         Self {
             status,
-            required,
+            required: required.to_vec(),
             type_name: std::any::type_name::<T>(),
             decode: decode_as::<T>,
         }
@@ -154,9 +154,15 @@ impl Refusal {
         self.status
     }
 
+    /// Adds a member a body must hold to be this refusal.
+    pub fn requires(&mut self, member: &'static str) -> &mut Self {
+        self.required.push(member);
+        self
+    }
+
     /// The members a body must hold to be this refusal.
-    pub fn required(&self) -> &'static [&'static str] {
-        self.required
+    pub fn required(&self) -> &[&'static str] {
+        &self.required
     }
 }
 

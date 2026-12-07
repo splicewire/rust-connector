@@ -71,6 +71,46 @@ pub fn to_json<T: Serialize + ?Sized>(value: &T) -> Result<Value, Error> {
     })
 }
 
+/// Fixes an optional argument to the value a method binds.
+///
+/// An unset argument takes the bound value. One the caller set to the same value keeps it. One the caller set to
+/// another value is a configuration error, so a method never sends something other than what it is named for.
+pub fn bind<T: PartialEq>(
+    name: &str,
+    field: &mut Option<T>,
+    value: impl Into<T>,
+) -> Result<(), Error> {
+    let value = value.into();
+
+    if field.as_ref().is_some_and(|given| *given != value) {
+        return Err(Error::config(format!(
+            "{name} is fixed by this method and was set to another value"
+        )));
+    }
+
+    *field = Some(value);
+
+    Ok(())
+}
+
+/// Checks a required argument against the value a method binds.
+///
+/// The caller always gives a required argument, so it has to be the bound value. Any other value is a configuration
+/// error.
+pub fn bind_required<T: PartialEq>(
+    name: &str,
+    field: &T,
+    value: impl Into<T>,
+) -> Result<(), Error> {
+    if *field != value.into() {
+        return Err(Error::config(format!(
+            "{name} is fixed by this method and was set to another value"
+        )));
+    }
+
+    Ok(())
+}
+
 /// Percent-encodes every byte but the unreserved characters of RFC 3986.
 pub(crate) fn percent_encode(value: &str) -> String {
     const HEX: &[u8; 16] = b"0123456789ABCDEF";

@@ -111,9 +111,7 @@ async fn an_unset_query_argument_is_not_sent() {
     let search: Option<String> = Some("x".to_owned());
 
     let mut request = Request::new(Method::Get, "/api/v1/fragments");
-    request
-        .query_opt("page", page.as_ref())
-        .query_opt("q", search.as_deref());
+    request.query_opt("page", &page).query_opt("q", &search);
 
     let request = sent(request).await;
 

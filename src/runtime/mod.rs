@@ -15,10 +15,10 @@ mod response;
 mod transport;
 
 pub use client::{Client, ClientBuilder, DEFAULT_CONNECT_TIMEOUT, DEFAULT_TIMEOUT};
-pub use encode::{Scalar, path_segment, to_json};
+pub use encode::{Scalar, bind, bind_required, path_segment, to_json};
 pub use error::{Error, Refusal, Refused, TransportError};
 pub use multipart::{File, Part};
 pub use recorder::Recorder;
 pub use request::{Body, Method, Request};
-pub use response::Response;
+pub use response::{Found, Response};
 pub use transport::{Transport, TransportFuture};

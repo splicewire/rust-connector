@@ -237,6 +237,30 @@ fn a_configuration_error_says_what_is_wrong() {
     assert_eq!(error.status(), None);
 }
 
+#[tokio::test]
+async fn a_refusal_gathers_its_required_members_one_at_a_time() {
+    let mut refusal = Refusal::of::<Soft>(402, &[]);
+    refusal.requires("code").requires("limit");
+
+    assert_eq!(refusal.required(), ["code", "limit"]);
+
+    let mut request = Request::new(Method::Post, "/api/v1/x");
+    request.refusal(refusal.clone());
+
+    let held = Response::with_json(402, &json!({"code": "plan_limit", "limit": null}));
+    let error = error_for(request, held).await;
+
+    assert!(matches!(error, Error::Refusal(_)), "{error:?}");
+
+    let mut request = Request::new(Method::Post, "/api/v1/x");
+    request.refusal(refusal);
+
+    let lacking = Response::with_json(402, &json!({"code": "plan_limit"}));
+    let error = error_for(request, lacking).await;
+
+    assert!(matches!(error, Error::Api(_)), "{error:?}");
+}
+
 #[test]
 fn a_refusal_can_be_read_back() {
     let refusal = Refusal::of::<PlanLimit>(402, &["code", "limit"]);

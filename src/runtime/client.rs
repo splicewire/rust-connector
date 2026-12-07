@@ -74,6 +74,13 @@ impl Client {
     /// A response outside 200 to 299 is an error: a refusal the request declares when the response matches one, an
     /// API error otherwise. Dropping the returned future cancels the request.
     pub async fn send(&self, request: Request) -> Result<Response, Error> {
+        if request.path().contains('{') {
+            return Err(Error::config(format!(
+                "the path {} has an argument that was not given",
+                request.path()
+            )));
+        }
+
         let request = request.prepared(&self.base_url, &self.auth);
         let refusals = request.refusals().to_vec();
         let response = self

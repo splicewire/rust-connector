@@ -30,6 +30,6 @@ pub mod runtime;
 struct Readme;
 
 pub use runtime::{
-    Body, Client, ClientBuilder, Error, File, Method, Part, Recorder, Refusal, Refused, Request,
-    Response, Scalar, Transport, TransportError, TransportFuture,
+    Body, Client, ClientBuilder, Error, File, Found, Method, Part, Recorder, Refusal, Refused,
+    Request, Response, Scalar, Transport, TransportError, TransportFuture,
 };

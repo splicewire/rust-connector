@@ -111,49 +111,52 @@ impl Response {
     /// Every `required` member must be a non-empty string in the value, or this is a decode error. A value that is
     /// neither a list nor an object, a missing one included, is returned as an empty list, as it is in the PHP client.
     pub fn value_at(self, path: Option<&str>, required: &[&str]) -> Result<Value, Error> {
-        match self.located(path, required) {
-            Ok(value @ (Value::Array(_) | Value::Object(_))) => Ok(value),
-            Ok(_) => Ok(Value::Array(Vec::new())),
-            Err(message) => Err(self.undecodable(message)),
-        }
+        Ok(self.found(path, required)?.json())
     }
 
     /// A string at a dotted path, or the whole body when there is no path. Anything but a non-empty string is a
     /// decode error, and so is a `required` member that is not a non-empty string.
     pub fn string_at(self, path: Option<&str>, required: &[&str]) -> Result<String, Error> {
-        match self.located(path, required) {
-            Ok(Value::String(string)) if !string.is_empty() => Ok(string),
-            Ok(_) => {
-                let place = path.unwrap_or("the body");
+        self.found(path, required)?.string()
+    }
 
-                Err(self.undecodable(format!(
-                    "the response requires a non-empty string at {place}"
-                )))
-            }
-            Err(message) => Err(self.undecodable(message)),
+    /// The whole body, found for a projected return: check it with [`Found::requires`], then read it with
+    /// [`Found::json`] or [`Found::string`]. A body that is not JSON is a decode error.
+    pub fn find(self) -> Result<Found, Error> {
+        match self.value() {
+            Ok(value) => Ok(Found {
+                response: self,
+                value,
+                place: None,
+            }),
+            Err(error) => Err(self.undecodable(error.to_string())),
         }
     }
 
-    /// The value at `path`, null when the path leads nowhere, once every required member has been checked.
-    fn located(&self, path: Option<&str>, required: &[&str]) -> Result<Value, String> {
-        let body = self.value().map_err(|error| error.to_string())?;
-        let value = match path {
-            Some(path) => at(body, path),
-            None => body,
+    /// The value at a dotted path, found for a projected return. A path that leads nowhere finds null.
+    pub fn find_at(self, path: &str) -> Result<Found, Error> {
+        match self.value() {
+            Ok(body) => Ok(Found {
+                response: self,
+                value: at(body, path),
+                place: Some(path.to_owned()),
+            }),
+            Err(error) => Err(self.undecodable(error.to_string())),
+        }
+    }
+
+    /// The value at `path`, or the body, once every required member has been checked.
+    fn found(self, path: Option<&str>, required: &[&str]) -> Result<Found, Error> {
+        let mut found = match path {
+            Some(path) => self.find_at(path)?,
+            None => self.find()?,
         };
 
         for member in required {
-            match value.get(member) {
-                Some(Value::String(string)) if !string.is_empty() => {}
-                _ => {
-                    return Err(format!(
-                        "the response requires a non-empty string at {member}"
-                    ));
-                }
-            }
+            found = found.requires(member)?;
         }
 
-        Ok(value)
+        Ok(found)
     }
 
     /// The `data` member of the body: null when the body is not an object or has none.
@@ -167,6 +170,53 @@ impl Response {
         Error::Decode {
             response: self,
             message: message.into(),
+        }
+    }
+}
+
+/// A value found in a response by [`Response::find`] or [`Response::find_at`], before a method returns it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Found {
+    response: Response,
+    value: Value,
+    place: Option<String>,
+}
+
+impl Found {
+    /// The same value, once `member` is known to hold a non-empty string in it. Anything else is a decode error.
+    pub fn requires(self, member: &str) -> Result<Self, Error> {
+        let held =
+            matches!(self.value.get(member), Some(Value::String(string)) if !string.is_empty());
+
+        if held {
+            Ok(self)
+        } else {
+            Err(self.response.undecodable(format!(
+                "the response requires a non-empty string at {member}"
+            )))
+        }
+    }
+
+    /// The value as untyped JSON. A value that is neither a list nor an object, a missing one included, is returned
+    /// as an empty list, as it is in the PHP client.
+    pub fn json(self) -> Value {
+        match self.value {
+            value @ (Value::Array(_) | Value::Object(_)) => value,
+            _ => Value::Array(Vec::new()),
+        }
+    }
+
+    /// The value as a string. Anything but a non-empty string is a decode error.
+    pub fn string(self) -> Result<String, Error> {
+        match self.value {
+            Value::String(string) if !string.is_empty() => Ok(string),
+            _ => {
+                let place = self.place.as_deref().unwrap_or("the body");
+
+                Err(self.response.undecodable(format!(
+                    "the response requires a non-empty string at {place}"
+                )))
+            }
         }
     }
 }

@@ -1,9 +1,10 @@
 //! The runtime's behaviour, one test per rule of the client contract (`splicewire/laravel-beam`
-//! `docs/go-and-rust-client-contract.md`, sections 4, 6 and 7).
+//! `docs/go-and-rust-client-contract.md`, sections 3, 4, 6 and 7).
 //!
 //! Every test but those in `loopback` sends through a [`Recorder`], so nothing leaves the process. `loopback` sends
 //! the default transport's bytes to a listener on `127.0.0.1` and reads them back.
 
+mod building;
 mod clients;
 mod errors;
 mod loopback;

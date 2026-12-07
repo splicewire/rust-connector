@@ -278,3 +278,66 @@ fn only_200_to_299_is_success() {
         );
     }
 }
+
+#[test]
+fn a_found_value_is_checked_one_required_member_at_a_time() {
+    let body = json!({"data": {"token": "abc", "kind": "", "n": 3}});
+
+    let found = answer(body.clone())
+        .find_at("data")
+        .unwrap()
+        .requires("token")
+        .unwrap();
+
+    assert_eq!(found.json(), json!({"token": "abc", "kind": "", "n": 3}));
+
+    for member in ["kind", "n", "missing"] {
+        let found = answer(body.clone()).find_at("data").unwrap();
+        let (message, response) = decode_error(found.requires(member));
+
+        assert_eq!(
+            message,
+            format!("the response requires a non-empty string at {member}")
+        );
+        assert_eq!(response.status, 200);
+    }
+}
+
+#[test]
+fn a_found_value_reads_as_json_or_as_a_string() {
+    let whole = answer(json!({"a": [1]})).find().unwrap();
+
+    assert_eq!(whole.json(), json!({"a": [1]}));
+
+    let scalar = answer(json!({"a": 1})).find_at("a").unwrap();
+
+    assert_eq!(scalar.json(), json!([]));
+
+    let nowhere = answer(json!({"a": 1})).find_at("b.c").unwrap();
+
+    assert_eq!(nowhere.json(), json!([]));
+
+    let string = answer(json!({"a": {"b": "x"}})).find_at("a.b").unwrap();
+
+    assert_eq!(string.string().unwrap(), "x");
+
+    let (message, _) = decode_error(answer(json!({"a": 1})).find_at("a").unwrap().string());
+
+    assert_eq!(message, "the response requires a non-empty string at a");
+
+    let (message, _) = decode_error(answer(json!({"a": 1})).find().unwrap().string());
+
+    assert_eq!(
+        message,
+        "the response requires a non-empty string at the body"
+    );
+}
+
+#[test]
+fn finding_in_a_body_that_is_not_json_is_a_decode_error() {
+    let (_, response) = decode_error(Response::new(200, Vec::new(), "<html>").find());
+
+    assert_eq!(response.body, b"<html>");
+
+    decode_error(Response::new(200, Vec::new(), "<html>").find_at("data"));
+}

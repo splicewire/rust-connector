@@ -2,12 +2,13 @@
 
 use std::collections::BTreeMap;
 
-use serde_json::Value;
+use serde::Serialize;
+use serde_json::{Map, Value};
 
 use super::client::Auth;
-use super::encode::{Scalar, percent_encode};
-use super::error::Refusal;
-use super::multipart::{self, Part};
+use super::encode::{Scalar, path_segment, percent_encode, to_json};
+use super::error::{Error, Refusal};
+use super::multipart::{self, File, Part};
 
 /// The HTTP method of a request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -65,8 +66,9 @@ pub struct Request {
 }
 
 impl Request {
-    /// A request for this method and path. The path starts at the API root (`/api/…`), and each argument in it has
-    /// already been through [`path_segment`](super::path_segment).
+    /// A request for this method and path. The path starts at the API root (`/api/…`). An argument in it is either
+    /// already through [`path_segment`](super::path_segment), or written as `{name}` and filled in with
+    /// [`Request::path_arg`].
     pub fn new(method: Method, path: impl Into<String>) -> Self {
         let path = path.into();
 
@@ -86,6 +88,29 @@ impl Request {
         }
     }
 
+    /// Writes a path argument in place of `{name}`, percent-encoded as one path segment.
+    ///
+    /// An empty value, `.` and `..` are a configuration error, and so is a name the path does not hold.
+    pub fn path_arg<S: Scalar + ?Sized>(
+        &mut self,
+        name: &str,
+        value: &S,
+    ) -> Result<&mut Self, Error> {
+        let placeholder = format!("{{{name}}}");
+
+        if !self.path.contains(&placeholder) {
+            return Err(Error::config(format!(
+                "the path {} has no argument {name}",
+                self.path
+            )));
+        }
+
+        let segment = path_segment(value)?;
+        self.path = self.path.replace(&placeholder, &segment);
+
+        Ok(self)
+    }
+
     /// Adds a query argument.
     pub fn query<S: Scalar + ?Sized>(&mut self, name: &str, value: &S) -> &mut Self {
         self.query.push((name.to_owned(), value.wire()));
@@ -93,9 +118,44 @@ impl Request {
     }
 
     /// Adds a query argument when it has a value. An unset argument is not sent.
-    pub fn query_opt<S: Scalar + ?Sized>(&mut self, name: &str, value: Option<&S>) -> &mut Self {
+    pub fn query_opt<S: Scalar>(&mut self, name: &str, value: &Option<S>) -> &mut Self {
         if let Some(value) = value {
             self.query(name, value);
+        }
+
+        self
+    }
+
+    /// Adds a query argument, or the default the API declares for it when it is unset.
+    pub fn query_or<S: Scalar, D: Scalar + ?Sized>(
+        &mut self,
+        name: &str,
+        value: &Option<S>,
+        default: &D,
+    ) -> &mut Self {
+        match value {
+            Some(value) => self.query(name, value),
+            None => self.query(name, default),
+        }
+    }
+
+    /// Adds a list when it has a value, as [`Request::query_list`] does. An unset list sends nothing.
+    pub fn query_list_opt<S: Scalar>(&mut self, name: &str, values: &Option<Vec<S>>) -> &mut Self {
+        if let Some(values) = values {
+            self.query_list(name, values);
+        }
+
+        self
+    }
+
+    /// Adds a family when it has a value, as [`Request::query_family`] does. An unset family sends nothing.
+    pub fn query_family_opt(
+        &mut self,
+        prefix: &str,
+        values: &Option<BTreeMap<String, String>>,
+    ) -> &mut Self {
+        if let Some(values) = values {
+            self.query_family(prefix, values);
         }
 
         self
@@ -131,6 +191,151 @@ impl Request {
         self.body = Body::Multipart(parts);
         self.boundary = None;
         self
+    }
+
+    /// Sets one member of a JSON object body. A body that is not an object yet becomes one. An unset optional value
+    /// (`None`) is sent as `null`, because every body argument is a member, always.
+    pub fn member<T: Serialize + ?Sized>(
+        &mut self,
+        name: &str,
+        value: &T,
+    ) -> Result<&mut Self, Error> {
+        let value = to_json(value)?;
+        let mut members = match std::mem::replace(&mut self.body, Body::None) {
+            Body::Json(Value::Object(members)) => members,
+            _ => Map::new(),
+        };
+
+        members.insert(name.to_owned(), value);
+
+        Ok(self.json(Value::Object(members)))
+    }
+
+    /// Sets a member, or the default the API declares for it when it is unset.
+    pub fn member_or<T: Serialize, D: Serialize + ?Sized>(
+        &mut self,
+        name: &str,
+        value: &Option<T>,
+        default: &D,
+    ) -> Result<&mut Self, Error> {
+        match value {
+            Some(value) => self.member(name, value),
+            None => self.member(name, default),
+        }
+    }
+
+    /// Sets a member, or its unset value given as JSON text (`[]` for a list the API reads as empty).
+    pub fn member_or_json<T: Serialize>(
+        &mut self,
+        name: &str,
+        value: &Option<T>,
+        default: &str,
+    ) -> Result<&mut Self, Error> {
+        match value {
+            Some(value) => self.member(name, value),
+            None => self.member(name, &unset(default)?),
+        }
+    }
+
+    /// Sets a collapsed body: the one argument is the body, sent as given.
+    pub fn payload<T: Serialize + ?Sized>(&mut self, value: &T) -> Result<&mut Self, Error> {
+        let value = to_json(value)?;
+
+        Ok(self.json(value))
+    }
+
+    /// Sets a collapsed body, or its unset value given as JSON text.
+    pub fn payload_or_json<T: Serialize>(
+        &mut self,
+        value: &Option<T>,
+        default: &str,
+    ) -> Result<&mut Self, Error> {
+        match value {
+            Some(value) => self.payload(value),
+            None => self.payload(&unset(default)?),
+        }
+    }
+
+    /// Adds the file of an upload as a multipart part, under its own file name.
+    pub fn file(&mut self, name: &str, file: File) -> &mut Self {
+        self.push(Part::file(name, file))
+    }
+
+    /// Adds a scalar as a multipart part.
+    pub fn part<S: Scalar + ?Sized>(&mut self, name: &str, value: &S) -> &mut Self {
+        self.push(Part::text(name, value))
+    }
+
+    /// Adds a scalar as a multipart part when it has a value. An unset one is left out.
+    pub fn part_opt<S: Scalar>(&mut self, name: &str, value: &Option<S>) -> &mut Self {
+        if let Some(value) = value {
+            self.part(name, value);
+        }
+
+        self
+    }
+
+    /// Adds a scalar as a multipart part, or the default the API declares for it when it is unset.
+    pub fn part_or<S: Scalar, D: Scalar + ?Sized>(
+        &mut self,
+        name: &str,
+        value: &Option<S>,
+        default: &D,
+    ) -> &mut Self {
+        match value {
+            Some(value) => self.part(name, value),
+            None => self.part(name, default),
+        }
+    }
+
+    /// Adds a list as one multipart part per element, all under the same name. An empty list adds nothing.
+    pub fn part_list<S: Scalar>(&mut self, name: &str, values: &[S]) -> &mut Self {
+        for value in values {
+            self.part(name, value);
+        }
+
+        self
+    }
+
+    /// Adds a list as [`Request::part_list`] does when it has a value. An unset list adds nothing.
+    pub fn part_list_opt<S: Scalar>(&mut self, name: &str, values: &Option<Vec<S>>) -> &mut Self {
+        if let Some(values) = values {
+            self.part_list(name, values);
+        }
+
+        self
+    }
+
+    /// Adds a list of JSON values as one multipart part per element. A string is written as it is and a whole number
+    /// in decimal. Any other value has no one spelling in a part, and is a configuration error.
+    pub fn part_values(&mut self, name: &str, values: &[Value]) -> Result<&mut Self, Error> {
+        for value in values {
+            let written = match value {
+                Value::String(string) => string.clone(),
+                Value::Number(number) if number.is_i64() || number.is_u64() => number.to_string(),
+                other => {
+                    return Err(Error::config(format!(
+                        "the part {name} cannot hold {other}: a part is a string or a whole number"
+                    )));
+                }
+            };
+
+            self.part(name, &written);
+        }
+
+        Ok(self)
+    }
+
+    /// Adds a list of JSON values as [`Request::part_values`] does when it has a value. An unset list adds nothing.
+    pub fn part_values_opt(
+        &mut self,
+        name: &str,
+        values: &Option<Vec<Value>>,
+    ) -> Result<&mut Self, Error> {
+        match values {
+            Some(values) => self.part_values(name, values),
+            None => Ok(self),
+        }
     }
 
     /// Declares a refusal the operation can answer with.
@@ -242,10 +447,27 @@ impl Request {
         self
     }
 
+    fn push(&mut self, part: Part) -> &mut Self {
+        let mut parts = match std::mem::replace(&mut self.body, Body::None) {
+            Body::Multipart(parts) => parts,
+            _ => Vec::new(),
+        };
+
+        parts.push(part);
+
+        self.multipart(parts)
+    }
+
     fn boundary_of(&self, parts: &[Part]) -> String {
         match &self.boundary {
             Some(boundary) => boundary.clone(),
             None => multipart::boundary(parts),
         }
     }
+}
+
+/// An unset value written as JSON text, as a value.
+fn unset(default: &str) -> Result<Value, Error> {
+    serde_json::from_str(default)
+        .map_err(|error| Error::config(format!("the unset value {default} is not JSON: {error}")))
 }
