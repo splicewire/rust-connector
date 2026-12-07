@@ -1,0 +1,161 @@
+{
+    "contract": 1,
+    "domain": "SatelliteInvocables",
+    "cases": [
+        {
+            "id": "SatelliteInvocables.bind.minimal",
+            "request": "POST /splice/tower/conduits/satellite-invocables",
+            "method": "bind",
+            "auth": "bearer",
+            "arguments": {
+                "capability": "capability-1",
+                "endpoint": "endpoint-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/conduits/satellite-invocables",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "capability": "capability-1",
+                        "endpoint": "endpoint-1",
+                        "alias": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "SatelliteInvocables.bind.full",
+            "request": "POST /splice/tower/conduits/satellite-invocables",
+            "method": "bind",
+            "auth": "bearer",
+            "arguments": {
+                "capability": "capability-1",
+                "endpoint": "endpoint-1",
+                "alias": "alias-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/conduits/satellite-invocables",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "capability": "capability-1",
+                        "endpoint": "endpoint-1",
+                        "alias": "alias-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "SatelliteInvocables.bind.guest",
+            "request": "POST /splice/tower/conduits/satellite-invocables",
+            "method": "bind",
+            "auth": "guest",
+            "arguments": {
+                "capability": "capability-1",
+                "endpoint": "endpoint-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/conduits/satellite-invocables",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "capability": "capability-1",
+                        "endpoint": "endpoint-1",
+                        "alias": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "SatelliteInvocables.bind.anonymous",
+            "request": "POST /splice/tower/conduits/satellite-invocables",
+            "method": "bind",
+            "auth": "none",
+            "arguments": {
+                "capability": "capability-1",
+                "endpoint": "endpoint-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/conduits/satellite-invocables",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "capability": "capability-1",
+                        "endpoint": "endpoint-1",
+                        "alias": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "SatelliteInvocables.activate.minimal",
+            "request": "POST /splice/tower/conduits/satellite-invocables/{id}/activate",
+            "method": "activate",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/conduits/satellite-invocables/id-1/activate",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "SatelliteInvocables.unbind.minimal",
+            "request": "DELETE /splice/tower/conduits/satellite-invocables/{id}/unbind",
+            "method": "unbind",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "DELETE",
+                "path": "/splice/tower/conduits/satellite-invocables/id-1/unbind",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

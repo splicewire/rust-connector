@@ -1,0 +1,125 @@
+{
+    "contract": 1,
+    "domain": "EntityGovernanceRules",
+    "cases": [
+        {
+            "id": "EntityGovernanceRules.list.minimal",
+            "request": "GET /api/v1/entity-governance-rules",
+            "method": "list",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-governance-rules",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "EntityGovernanceRules.list.full",
+            "request": "GET /api/v1/entity-governance-rules",
+            "method": "list",
+            "auth": "bearer",
+            "arguments": {
+                "page": 14,
+                "perPage": 71,
+                "filterVariant": "filter-variant-1",
+                "cursor": "cursor-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-governance-rules",
+                "query": [
+                    [
+                        "page",
+                        "14"
+                    ],
+                    [
+                        "perPage",
+                        "71"
+                    ],
+                    [
+                        "filterVariant",
+                        "filter-variant-1"
+                    ],
+                    [
+                        "cursor",
+                        "cursor-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "EntityGovernanceRules.list.guest",
+            "request": "GET /api/v1/entity-governance-rules",
+            "method": "list",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-governance-rules",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "EntityGovernanceRules.list.anonymous",
+            "request": "GET /api/v1/entity-governance-rules",
+            "method": "list",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-governance-rules",
+                "query": [],
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "EntityGovernanceRules.show.minimal",
+            "request": "GET /api/v1/entity-governance-rules/{id}",
+            "method": "show",
+            "auth": "bearer",
+            "arguments": {
+                "ruleId": "rule-id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-governance-rules/rule-id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

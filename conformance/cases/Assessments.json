@@ -1,0 +1,137 @@
+{
+    "contract": 1,
+    "domain": "Assessments",
+    "cases": [
+        {
+            "id": "Assessments.list.minimal",
+            "request": "GET /api/v1/entity-assessments",
+            "method": "list",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-assessments",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Assessments.list.full",
+            "request": "GET /api/v1/entity-assessments",
+            "method": "list",
+            "auth": "bearer",
+            "arguments": {
+                "sort": "sort-1",
+                "page": 14,
+                "perPage": 71,
+                "filterVariant": "filter-variant-1",
+                "cursor": "cursor-1",
+                "filter": {
+                    "entityId": "entity-id-1"
+                }
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-assessments",
+                "query": [
+                    [
+                        "sort",
+                        "sort-1"
+                    ],
+                    [
+                        "page",
+                        "14"
+                    ],
+                    [
+                        "perPage",
+                        "71"
+                    ],
+                    [
+                        "filterVariant",
+                        "filter-variant-1"
+                    ],
+                    [
+                        "cursor",
+                        "cursor-1"
+                    ],
+                    [
+                        "filter[entityId]",
+                        "entity-id-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Assessments.list.guest",
+            "request": "GET /api/v1/entity-assessments",
+            "method": "list",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-assessments",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Assessments.list.anonymous",
+            "request": "GET /api/v1/entity-assessments",
+            "method": "list",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-assessments",
+                "query": [],
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Assessments.show.minimal",
+            "request": "GET /api/v1/entity-assessments/{id}",
+            "method": "show",
+            "auth": "bearer",
+            "arguments": {
+                "assessmentId": "assessment-id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-assessments/assessment-id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

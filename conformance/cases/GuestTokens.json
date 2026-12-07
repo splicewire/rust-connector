@@ -1,0 +1,90 @@
+{
+    "contract": 1,
+    "domain": "GuestTokens",
+    "cases": [
+        {
+            "id": "GuestTokens.revoke.minimal",
+            "request": "DELETE /splice/tower/guest-tokens/{id}",
+            "method": "revoke",
+            "auth": "bearer",
+            "arguments": {
+                "guestTokenId": "guest-token-id-1"
+            },
+            "expect": {
+                "method": "DELETE",
+                "path": "/splice/tower/guest-tokens/guest-token-id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "GuestTokens.revoke.guest",
+            "request": "DELETE /splice/tower/guest-tokens/{id}",
+            "method": "revoke",
+            "auth": "guest",
+            "arguments": {
+                "guestTokenId": "guest-token-id-1"
+            },
+            "expect": {
+                "method": "DELETE",
+                "path": "/splice/tower/guest-tokens/guest-token-id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "GuestTokens.revoke.anonymous",
+            "request": "DELETE /splice/tower/guest-tokens/{id}",
+            "method": "revoke",
+            "auth": "none",
+            "arguments": {
+                "guestTokenId": "guest-token-id-1"
+            },
+            "expect": {
+                "method": "DELETE",
+                "path": "/splice/tower/guest-tokens/guest-token-id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "GuestTokens.resolve.minimal",
+            "request": "GET /api/v1/t/{token}",
+            "method": "resolve",
+            "auth": "bearer",
+            "arguments": {
+                "token": "token-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/t/token-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

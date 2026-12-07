@@ -1,0 +1,936 @@
+{
+    "contract": 1,
+    "domain": "Compositions",
+    "cases": [
+        {
+            "id": "Compositions.create.minimal",
+            "request": "POST /splice/tower/compositions",
+            "method": "create",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": []
+                }
+            }
+        },
+        {
+            "id": "Compositions.create.full",
+            "request": "POST /splice/tower/compositions",
+            "method": "create",
+            "auth": "bearer",
+            "arguments": {
+                "payload": {
+                    "payload": "payload-1"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "payload": "payload-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Compositions.create.guest",
+            "request": "POST /splice/tower/compositions",
+            "method": "create",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": []
+                }
+            }
+        },
+        {
+            "id": "Compositions.create.anonymous",
+            "request": "POST /splice/tower/compositions",
+            "method": "create",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": []
+                }
+            }
+        },
+        {
+            "id": "Compositions.update.minimal",
+            "request": "POST /splice/tower/compositions/{id}",
+            "method": "update",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": []
+                }
+            }
+        },
+        {
+            "id": "Compositions.update.full",
+            "request": "POST /splice/tower/compositions/{id}",
+            "method": "update",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "payload": {
+                    "payload": "payload-1"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "payload": "payload-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Compositions.get.minimal",
+            "request": "GET /splice/tower/compositions/{id}",
+            "method": "get",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/compositions/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Compositions.generate.minimal",
+            "request": "POST /splice/tower/compositions/{id}/generate",
+            "method": "generate",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions/id-1/generate",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": []
+                }
+            }
+        },
+        {
+            "id": "Compositions.generate.full",
+            "request": "POST /splice/tower/compositions/{id}/generate",
+            "method": "generate",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "options": {
+                    "options": "options-1"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions/id-1/generate",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "options": "options-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Compositions.triggerRender.minimal",
+            "request": "POST /splice/tower/compositions/{id}/render",
+            "method": "triggerRender",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions/id-1/render",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "webhook": null,
+                        "preparedVideo": null,
+                        "expectedHead": null,
+                        "requestToken": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Compositions.triggerRender.full",
+            "request": "POST /splice/tower/compositions/{id}/render",
+            "method": "triggerRender",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "webhook": [
+                    "webhook-1",
+                    2
+                ],
+                "preparedVideo": {
+                    "revision": "revision-1",
+                    "fps": 70,
+                    "width": 97,
+                    "height": 51,
+                    "durationFrames": 34,
+                    "clips": [
+                        {
+                            "asset": "40006ea0-1652-431e-8598-02f5952a8b5c",
+                            "startFrame": 62,
+                            "sourceInFrame": 91,
+                            "durationFrames": 34
+                        },
+                        {
+                            "asset": "3ed96b28-e663-4356-8541-c1c9fb8ea242",
+                            "startFrame": 63,
+                            "sourceInFrame": 92,
+                            "durationFrames": 35
+                        }
+                    ],
+                    "voice": "a164bc65-3fe5-42ab-89fd-afb27500eb37",
+                    "music": "e636659e-7a11-460c-80ce-e5107362bb85",
+                    "musicGain": 80.5,
+                    "effects": [
+                        "effects-1",
+                        "effects-2"
+                    ]
+                },
+                "expectedHead": "35f5b20e-093a-47a7-83e8-3d50df6d3f0f",
+                "requestToken": "f4eb045e-cf75-496f-8cad-7a9b3e45dfa4"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions/id-1/render",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "webhook": [
+                            "webhook-1",
+                            2
+                        ],
+                        "preparedVideo": {
+                            "revision": "revision-1",
+                            "fps": 70,
+                            "width": 97,
+                            "height": 51,
+                            "durationFrames": 34,
+                            "clips": [
+                                {
+                                    "asset": "40006ea0-1652-431e-8598-02f5952a8b5c",
+                                    "startFrame": 62,
+                                    "sourceInFrame": 91,
+                                    "durationFrames": 34
+                                },
+                                {
+                                    "asset": "3ed96b28-e663-4356-8541-c1c9fb8ea242",
+                                    "startFrame": 63,
+                                    "sourceInFrame": 92,
+                                    "durationFrames": 35
+                                }
+                            ],
+                            "voice": "a164bc65-3fe5-42ab-89fd-afb27500eb37",
+                            "music": "e636659e-7a11-460c-80ce-e5107362bb85",
+                            "musicGain": 80.5,
+                            "effects": [
+                                "effects-1",
+                                "effects-2"
+                            ]
+                        },
+                        "expectedHead": "35f5b20e-093a-47a7-83e8-3d50df6d3f0f",
+                        "requestToken": "f4eb045e-cf75-496f-8cad-7a9b3e45dfa4"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Compositions.publish.minimal",
+            "request": "POST /splice/tower/compositions/{id}/publish",
+            "method": "publish",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions/id-1/publish",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "format": "html"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Compositions.publish.full",
+            "request": "POST /splice/tower/compositions/{id}/publish",
+            "method": "publish",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "format": "format-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions/id-1/publish",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "format": "format-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Compositions.export.minimal",
+            "request": "GET /splice/tower/compositions/{id}/export",
+            "method": "export",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/compositions/id-1/export",
+                "query": [
+                    [
+                        "format",
+                        "html"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Compositions.export.full",
+            "request": "GET /splice/tower/compositions/{id}/export",
+            "method": "export",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "format": "format-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/compositions/id-1/export",
+                "query": [
+                    [
+                        "format",
+                        "format-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Compositions.exportStructured.minimal",
+            "request": "GET /splice/tower/compositions/{id}/export",
+            "method": "exportStructured",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/compositions/id-1/export",
+                "query": [
+                    [
+                        "format",
+                        "structured"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Compositions.notate.minimal",
+            "request": "POST /splice/tower/compositions/{id}/notate",
+            "method": "notate",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions/id-1/notate",
+                "query": [
+                    [
+                        "async",
+                        "1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": []
+                }
+            }
+        },
+        {
+            "id": "Compositions.notate.full",
+            "request": "POST /splice/tower/compositions/{id}/notate",
+            "method": "notate",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "request": {
+                    "request": "request-1"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions/id-1/notate",
+                "query": [
+                    [
+                        "async",
+                        "1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "request": "request-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Compositions.notation.minimal",
+            "request": "GET /splice/tower/compositions/{id}/notation",
+            "method": "notation",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/compositions/id-1/notation",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Compositions.notation.full",
+            "request": "GET /splice/tower/compositions/{id}/notation",
+            "method": "notation",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "requestDigest": "request-digest-1",
+                "binding": "binding-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/compositions/id-1/notation",
+                "query": [
+                    [
+                        "request_digest",
+                        "request-digest-1"
+                    ],
+                    [
+                        "binding",
+                        "binding-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Compositions.augment.minimal",
+            "request": "POST /splice/tower/compositions/{id}/augment",
+            "method": "augment",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "brief": {
+                    "intent": {
+                        "key": {
+                            "tonic": "tonic-1"
+                        },
+                        "sections": [
+                            {
+                                "tag": "tag-1",
+                                "chords": [
+                                    "chords-1",
+                                    "chords-2"
+                                ]
+                            },
+                            {
+                                "tag": "tag-2",
+                                "chords": [
+                                    "chords-1",
+                                    "chords-2"
+                                ]
+                            }
+                        ]
+                    },
+                    "max_iterations": 79
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions/id-1/augment",
+                "query": [
+                    [
+                        "async",
+                        "1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "brief": {
+                            "intent": {
+                                "key": {
+                                    "tonic": "tonic-1"
+                                },
+                                "sections": [
+                                    {
+                                        "tag": "tag-1",
+                                        "chords": [
+                                            "chords-1",
+                                            "chords-2"
+                                        ]
+                                    },
+                                    {
+                                        "tag": "tag-2",
+                                        "chords": [
+                                            "chords-1",
+                                            "chords-2"
+                                        ]
+                                    }
+                                ]
+                            },
+                            "max_iterations": 79
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Compositions.augment.full",
+            "request": "POST /splice/tower/compositions/{id}/augment",
+            "method": "augment",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "brief": {
+                    "intent": {
+                        "key": {
+                            "tonic": "tonic-1",
+                            "mode": "mode-1"
+                        },
+                        "sections": [
+                            {
+                                "tag": "tag-1",
+                                "chords": [
+                                    "chords-1",
+                                    "chords-2"
+                                ],
+                                "roles": [
+                                    "roles-1",
+                                    "roles-2"
+                                ],
+                                "melody": [
+                                    {
+                                        "pitch": 15,
+                                        "start": 23.5,
+                                        "duration": 64.5
+                                    },
+                                    {
+                                        "pitch": 16,
+                                        "start": 24.5,
+                                        "duration": 65.5
+                                    }
+                                ],
+                                "tempo": 23,
+                                "meter": "meter-1",
+                                "changes": [
+                                    {
+                                        "symbol": "symbol-1",
+                                        "start": 23.5
+                                    },
+                                    {
+                                        "symbol": "symbol-2",
+                                        "start": 24.5
+                                    }
+                                ]
+                            },
+                            {
+                                "tag": "tag-2",
+                                "chords": [
+                                    "chords-1",
+                                    "chords-2"
+                                ],
+                                "roles": [
+                                    "roles-1",
+                                    "roles-2"
+                                ],
+                                "melody": [
+                                    {
+                                        "pitch": 15,
+                                        "start": 23.5,
+                                        "duration": 64.5
+                                    },
+                                    {
+                                        "pitch": 16,
+                                        "start": 24.5,
+                                        "duration": 65.5
+                                    }
+                                ],
+                                "tempo": 24,
+                                "meter": "meter-2",
+                                "changes": [
+                                    {
+                                        "symbol": "symbol-1",
+                                        "start": 23.5
+                                    },
+                                    {
+                                        "symbol": "symbol-2",
+                                        "start": 24.5
+                                    }
+                                ]
+                            }
+                        ],
+                        "tempo": 23,
+                        "meter": "meter-1",
+                        "feel": "feel-1",
+                        "seed": 56,
+                        "pickup": 33.5
+                    },
+                    "max_iterations": 79,
+                    "mix": {
+                        "gains_db": {
+                            "gains-db-key-1": 33.5,
+                            "gains-db-key-2": 63.5
+                        },
+                        "pans": {
+                            "pans-key-1": 75.5,
+                            "pans-key-2": 47.5
+                        }
+                    },
+                    "ai_listener": true
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/compositions/id-1/augment",
+                "query": [
+                    [
+                        "async",
+                        "1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "brief": {
+                            "intent": {
+                                "key": {
+                                    "tonic": "tonic-1",
+                                    "mode": "mode-1"
+                                },
+                                "sections": [
+                                    {
+                                        "tag": "tag-1",
+                                        "chords": [
+                                            "chords-1",
+                                            "chords-2"
+                                        ],
+                                        "roles": [
+                                            "roles-1",
+                                            "roles-2"
+                                        ],
+                                        "melody": [
+                                            {
+                                                "pitch": 15,
+                                                "start": 23.5,
+                                                "duration": 64.5
+                                            },
+                                            {
+                                                "pitch": 16,
+                                                "start": 24.5,
+                                                "duration": 65.5
+                                            }
+                                        ],
+                                        "tempo": 23,
+                                        "meter": "meter-1",
+                                        "changes": [
+                                            {
+                                                "symbol": "symbol-1",
+                                                "start": 23.5
+                                            },
+                                            {
+                                                "symbol": "symbol-2",
+                                                "start": 24.5
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "tag": "tag-2",
+                                        "chords": [
+                                            "chords-1",
+                                            "chords-2"
+                                        ],
+                                        "roles": [
+                                            "roles-1",
+                                            "roles-2"
+                                        ],
+                                        "melody": [
+                                            {
+                                                "pitch": 15,
+                                                "start": 23.5,
+                                                "duration": 64.5
+                                            },
+                                            {
+                                                "pitch": 16,
+                                                "start": 24.5,
+                                                "duration": 65.5
+                                            }
+                                        ],
+                                        "tempo": 24,
+                                        "meter": "meter-2",
+                                        "changes": [
+                                            {
+                                                "symbol": "symbol-1",
+                                                "start": 23.5
+                                            },
+                                            {
+                                                "symbol": "symbol-2",
+                                                "start": 24.5
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "tempo": 23,
+                                "meter": "meter-1",
+                                "feel": "feel-1",
+                                "seed": 56,
+                                "pickup": 33.5
+                            },
+                            "max_iterations": 79,
+                            "mix": {
+                                "gains_db": {
+                                    "gains-db-key-1": 33.5,
+                                    "gains-db-key-2": 63.5
+                                },
+                                "pans": {
+                                    "pans-key-1": 75.5,
+                                    "pans-key-2": 47.5
+                                }
+                            },
+                            "ai_listener": true
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Compositions.augmentation.minimal",
+            "request": "GET /splice/tower/compositions/{id}/augmentation",
+            "method": "augmentation",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/compositions/id-1/augmentation",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Compositions.augmentation.full",
+            "request": "GET /splice/tower/compositions/{id}/augmentation",
+            "method": "augmentation",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "briefDigest": "brief-digest-1",
+                "bindingRevision": "binding-revision-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/compositions/id-1/augmentation",
+                "query": [
+                    [
+                        "brief_digest",
+                        "brief-digest-1"
+                    ],
+                    [
+                        "binding_revision",
+                        "binding-revision-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

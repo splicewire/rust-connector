@@ -1,0 +1,212 @@
+{
+    "contract": 1,
+    "domain": "Evidence",
+    "cases": [
+        {
+            "id": "Evidence.list.minimal",
+            "request": "GET /api/v1/entity-evidence",
+            "method": "list",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-evidence",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Evidence.list.full",
+            "request": "GET /api/v1/entity-evidence",
+            "method": "list",
+            "auth": "bearer",
+            "arguments": {
+                "page": 14,
+                "perPage": 71,
+                "filterVariant": "filter-variant-1",
+                "cursor": "cursor-1",
+                "filter": {
+                    "category": "category-1",
+                    "entityId": "entity-id-1"
+                }
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-evidence",
+                "query": [
+                    [
+                        "page",
+                        "14"
+                    ],
+                    [
+                        "perPage",
+                        "71"
+                    ],
+                    [
+                        "filterVariant",
+                        "filter-variant-1"
+                    ],
+                    [
+                        "cursor",
+                        "cursor-1"
+                    ],
+                    [
+                        "filter[category]",
+                        "category-1"
+                    ],
+                    [
+                        "filter[entityId]",
+                        "entity-id-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Evidence.list.guest",
+            "request": "GET /api/v1/entity-evidence",
+            "method": "list",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-evidence",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Evidence.list.anonymous",
+            "request": "GET /api/v1/entity-evidence",
+            "method": "list",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-evidence",
+                "query": [],
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Evidence.create.minimal",
+            "request": "POST /api/v1/entity-evidence",
+            "method": "create",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1",
+                "category": "tax_receipt",
+                "title": "title-1",
+                "jurisdiction": "TX",
+                "reference": "reference-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/v1/entity-evidence",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "entityId": "entity-id-1",
+                        "category": "tax_receipt",
+                        "title": "title-1",
+                        "jurisdiction": "TX",
+                        "reference": "reference-1",
+                        "registrationId": null,
+                        "effectiveDate": null,
+                        "validUntil": null,
+                        "mediaId": null,
+                        "note": null,
+                        "registryObservation": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Evidence.create.full",
+            "request": "POST /api/v1/entity-evidence",
+            "method": "create",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1",
+                "category": "tax_receipt",
+                "title": "title-1",
+                "jurisdiction": "TX",
+                "reference": "reference-1",
+                "registrationId": "registration-id-1",
+                "effectiveDate": "effective-date-1",
+                "validUntil": "valid-until-1",
+                "mediaId": "media-id-1",
+                "note": "note-1",
+                "registryObservation": {
+                    "status": "confirmed",
+                    "observedAt": "observed-at-1",
+                    "source": "source-1",
+                    "sourceUrl": "source-url-1",
+                    "sourceStatus": "unverified"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/v1/entity-evidence",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "entityId": "entity-id-1",
+                        "category": "tax_receipt",
+                        "title": "title-1",
+                        "jurisdiction": "TX",
+                        "reference": "reference-1",
+                        "registrationId": "registration-id-1",
+                        "effectiveDate": "effective-date-1",
+                        "validUntil": "valid-until-1",
+                        "mediaId": "media-id-1",
+                        "note": "note-1",
+                        "registryObservation": {
+                            "status": "confirmed",
+                            "observedAt": "observed-at-1",
+                            "source": "source-1",
+                            "sourceUrl": "source-url-1",
+                            "sourceStatus": "unverified"
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

@@ -1,0 +1,137 @@
+{
+    "contract": 1,
+    "domain": "Registrations",
+    "cases": [
+        {
+            "id": "Registrations.list.minimal",
+            "request": "GET /api/v1/entity-registrations",
+            "method": "list",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-registrations",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Registrations.list.full",
+            "request": "GET /api/v1/entity-registrations",
+            "method": "list",
+            "auth": "bearer",
+            "arguments": {
+                "page": 14,
+                "perPage": 71,
+                "filterVariant": "filter-variant-1",
+                "cursor": "cursor-1",
+                "filter": {
+                    "entityId": "entity-id-1",
+                    "jurisdiction": "jurisdiction-1"
+                }
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-registrations",
+                "query": [
+                    [
+                        "page",
+                        "14"
+                    ],
+                    [
+                        "perPage",
+                        "71"
+                    ],
+                    [
+                        "filterVariant",
+                        "filter-variant-1"
+                    ],
+                    [
+                        "cursor",
+                        "cursor-1"
+                    ],
+                    [
+                        "filter[entityId]",
+                        "entity-id-1"
+                    ],
+                    [
+                        "filter[jurisdiction]",
+                        "jurisdiction-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Registrations.list.guest",
+            "request": "GET /api/v1/entity-registrations",
+            "method": "list",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-registrations",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Registrations.list.anonymous",
+            "request": "GET /api/v1/entity-registrations",
+            "method": "list",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-registrations",
+                "query": [],
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Registrations.show.minimal",
+            "request": "GET /api/v1/entity-registrations/{id}",
+            "method": "show",
+            "auth": "bearer",
+            "arguments": {
+                "registrationId": "registration-id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-registrations/registration-id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

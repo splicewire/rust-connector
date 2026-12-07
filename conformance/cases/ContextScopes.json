@@ -1,0 +1,189 @@
+{
+    "contract": 1,
+    "domain": "ContextScopes",
+    "cases": [
+        {
+            "id": "ContextScopes.createContextScope.minimal",
+            "request": "POST /api/context-scopes",
+            "method": "createContextScope",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/api/context-scopes",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": []
+                }
+            }
+        },
+        {
+            "id": "ContextScopes.createContextScope.full",
+            "request": "POST /api/context-scopes",
+            "method": "createContextScope",
+            "auth": "bearer",
+            "arguments": {
+                "attributes": {
+                    "attributes": "attributes-1"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/context-scopes",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "attributes": "attributes-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "ContextScopes.createContextScope.guest",
+            "request": "POST /api/context-scopes",
+            "method": "createContextScope",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/api/context-scopes",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": []
+                }
+            }
+        },
+        {
+            "id": "ContextScopes.createContextScope.anonymous",
+            "request": "POST /api/context-scopes",
+            "method": "createContextScope",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/api/context-scopes",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": []
+                }
+            }
+        },
+        {
+            "id": "ContextScopes.getContextScope.minimal",
+            "request": "GET /api/context-scopes/{id}",
+            "method": "getContextScope",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/context-scopes/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "ContextScopes.listContextScope.minimal",
+            "request": "GET /api/context-scopes",
+            "method": "listContextScope",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/context-scopes",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "ContextScopes.listContextScope.full",
+            "request": "GET /api/context-scopes",
+            "method": "listContextScope",
+            "auth": "bearer",
+            "arguments": {
+                "sort": "sort-1",
+                "include": "include-1",
+                "page": 14,
+                "perPage": 71,
+                "filter": {
+                    "id": "id-1",
+                    "name": "name-1"
+                }
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/context-scopes",
+                "query": [
+                    [
+                        "sort",
+                        "sort-1"
+                    ],
+                    [
+                        "include",
+                        "include-1"
+                    ],
+                    [
+                        "page",
+                        "14"
+                    ],
+                    [
+                        "perPage",
+                        "71"
+                    ],
+                    [
+                        "filter[id]",
+                        "id-1"
+                    ],
+                    [
+                        "filter[name]",
+                        "name-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

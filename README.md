@@ -13,6 +13,10 @@ The crate has two halves:
 `MANIFEST.json` lists the generated files and says which version of the contract they were written
 to.
 
+`conformance/cases/` holds the requests the PHP client, `splicewire/laravel-connector`'s generated
+half, puts on the wire: for each method, the arguments of a few calls and the request each one
+sent. The tests in `tests/conformance/` make the same calls with this crate and compare.
+
 Both halves follow one set of rules, the client contract in `splicewire/laravel-beam`:
 `docs/go-and-rust-client-contract.md`. The Go client, `splicewire/go-connector`, follows the same
 contract.
@@ -136,6 +140,10 @@ RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
 The tests use no network. Most send through a `Recorder`. The ones in `tests/runtime/loopback.rs`
 send the default transport's bytes to a listener on `127.0.0.1` and read them back. `cargo test`
 also compiles every example in this file.
+
+`cargo test --test conformance` runs the wire replay alone: one test for each domain, each failing
+with the cases whose request is not the one the PHP client sent. Add `-- --show-output` to see how
+many cases each domain replayed.
 
 ## Requirements
 

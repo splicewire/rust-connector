@@ -1,0 +1,115 @@
+{
+    "contract": 1,
+    "domain": "Grounding",
+    "cases": [
+        {
+            "id": "Grounding.analyzeCoherence.minimal",
+            "request": "POST /splice/tower/grounding/coherence",
+            "method": "analyzeCoherence",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/grounding/coherence",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "sources": [],
+                        "config": []
+                    }
+                }
+            }
+        },
+        {
+            "id": "Grounding.analyzeCoherence.full",
+            "request": "POST /splice/tower/grounding/coherence",
+            "method": "analyzeCoherence",
+            "auth": "bearer",
+            "arguments": {
+                "sources": [
+                    "sources-1",
+                    2
+                ],
+                "config": {
+                    "config": "config-1"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/grounding/coherence",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "sources": [
+                            "sources-1",
+                            2
+                        ],
+                        "config": {
+                            "config": "config-1"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Grounding.analyzeCoherence.guest",
+            "request": "POST /splice/tower/grounding/coherence",
+            "method": "analyzeCoherence",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/grounding/coherence",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "sources": [],
+                        "config": []
+                    }
+                }
+            }
+        },
+        {
+            "id": "Grounding.analyzeCoherence.anonymous",
+            "request": "POST /splice/tower/grounding/coherence",
+            "method": "analyzeCoherence",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/grounding/coherence",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "sources": [],
+                        "config": []
+                    }
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

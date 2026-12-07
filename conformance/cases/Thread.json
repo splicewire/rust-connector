@@ -1,0 +1,624 @@
+{
+    "contract": 1,
+    "domain": "Thread",
+    "cases": [
+        {
+            "id": "Thread.createThread.minimal",
+            "request": "POST /splice/tower/threads",
+            "method": "createThread",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/threads",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "id": null,
+                        "agentId": null,
+                        "title": null,
+                        "model": null,
+                        "modelParams": null,
+                        "tools": null,
+                        "tags": null,
+                        "silos": null,
+                        "contextScopes": null,
+                        "instructionFragments": null,
+                        "fileFragments": null,
+                        "messages": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Thread.createThread.full",
+            "request": "POST /splice/tower/threads",
+            "method": "createThread",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "agentId": "agent-id-1",
+                "title": "title-1",
+                "model": "model-1",
+                "modelParams": [
+                    "model-params-1",
+                    2
+                ],
+                "tools": [
+                    "tools-1",
+                    2
+                ],
+                "tags": [
+                    "tags-1",
+                    2
+                ],
+                "silos": [
+                    "silos-1",
+                    2
+                ],
+                "contextScopes": [
+                    "context-scopes-1",
+                    2
+                ],
+                "instructionFragments": [
+                    "instruction-fragments-1",
+                    2
+                ],
+                "fileFragments": [
+                    "file-fragments-1",
+                    2
+                ],
+                "messages": [
+                    "messages-1",
+                    2
+                ]
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/threads",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "id": "id-1",
+                        "agentId": "agent-id-1",
+                        "title": "title-1",
+                        "model": "model-1",
+                        "modelParams": [
+                            "model-params-1",
+                            2
+                        ],
+                        "tools": [
+                            "tools-1",
+                            2
+                        ],
+                        "tags": [
+                            "tags-1",
+                            2
+                        ],
+                        "silos": [
+                            "silos-1",
+                            2
+                        ],
+                        "contextScopes": [
+                            "context-scopes-1",
+                            2
+                        ],
+                        "instructionFragments": [
+                            "instruction-fragments-1",
+                            2
+                        ],
+                        "fileFragments": [
+                            "file-fragments-1",
+                            2
+                        ],
+                        "messages": [
+                            "messages-1",
+                            2
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": "Thread.createThread.guest",
+            "request": "POST /splice/tower/threads",
+            "method": "createThread",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/threads",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "id": null,
+                        "agentId": null,
+                        "title": null,
+                        "model": null,
+                        "modelParams": null,
+                        "tools": null,
+                        "tags": null,
+                        "silos": null,
+                        "contextScopes": null,
+                        "instructionFragments": null,
+                        "fileFragments": null,
+                        "messages": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Thread.createThread.anonymous",
+            "request": "POST /splice/tower/threads",
+            "method": "createThread",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/threads",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "id": null,
+                        "agentId": null,
+                        "title": null,
+                        "model": null,
+                        "modelParams": null,
+                        "tools": null,
+                        "tags": null,
+                        "silos": null,
+                        "contextScopes": null,
+                        "instructionFragments": null,
+                        "fileFragments": null,
+                        "messages": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Thread.listThread.minimal",
+            "request": "GET /splice/tower/threads",
+            "method": "listThread",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/threads",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Thread.listThread.full",
+            "request": "GET /splice/tower/threads",
+            "method": "listThread",
+            "auth": "bearer",
+            "arguments": {
+                "sort": "sort-1",
+                "include": "include-1",
+                "page": 14,
+                "perPage": 71,
+                "filter": {
+                    "agentId": "agent-id-1",
+                    "id": "id-1"
+                }
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/threads",
+                "query": [
+                    [
+                        "sort",
+                        "sort-1"
+                    ],
+                    [
+                        "include",
+                        "include-1"
+                    ],
+                    [
+                        "page",
+                        "14"
+                    ],
+                    [
+                        "perPage",
+                        "71"
+                    ],
+                    [
+                        "filter[agentId]",
+                        "agent-id-1"
+                    ],
+                    [
+                        "filter[id]",
+                        "id-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Thread.getThread.minimal",
+            "request": "GET /splice/tower/threads/{id}",
+            "method": "getThread",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/threads/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Thread.updateThread.minimal",
+            "request": "POST /splice/tower/threads/{id}",
+            "method": "updateThread",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/threads/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "id": "id-1",
+                        "agentId": null,
+                        "title": null,
+                        "model": null,
+                        "modelParams": null,
+                        "tools": null,
+                        "tags": null,
+                        "silos": null,
+                        "contextScopes": null,
+                        "instructionFragments": null,
+                        "fileFragments": null,
+                        "messages": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Thread.updateThread.full",
+            "request": "POST /splice/tower/threads/{id}",
+            "method": "updateThread",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "agentId": "agent-id-1",
+                "title": "title-1",
+                "model": "model-1",
+                "modelParams": [
+                    "model-params-1",
+                    2
+                ],
+                "tools": [
+                    "tools-1",
+                    2
+                ],
+                "tags": [
+                    "tags-1",
+                    2
+                ],
+                "silos": [
+                    "silos-1",
+                    2
+                ],
+                "contextScopes": [
+                    "context-scopes-1",
+                    2
+                ],
+                "instructionFragments": [
+                    "instruction-fragments-1",
+                    2
+                ],
+                "fileFragments": [
+                    "file-fragments-1",
+                    2
+                ],
+                "messages": [
+                    "messages-1",
+                    2
+                ]
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/threads/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "id": "id-1",
+                        "agentId": "agent-id-1",
+                        "title": "title-1",
+                        "model": "model-1",
+                        "modelParams": [
+                            "model-params-1",
+                            2
+                        ],
+                        "tools": [
+                            "tools-1",
+                            2
+                        ],
+                        "tags": [
+                            "tags-1",
+                            2
+                        ],
+                        "silos": [
+                            "silos-1",
+                            2
+                        ],
+                        "contextScopes": [
+                            "context-scopes-1",
+                            2
+                        ],
+                        "instructionFragments": [
+                            "instruction-fragments-1",
+                            2
+                        ],
+                        "fileFragments": [
+                            "file-fragments-1",
+                            2
+                        ],
+                        "messages": [
+                            "messages-1",
+                            2
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": "Thread.deleteThread.minimal",
+            "request": "DELETE /splice/tower/threads/{id}",
+            "method": "deleteThread",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "DELETE",
+                "path": "/splice/tower/threads/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Thread.deleteMessage.minimal",
+            "request": "DELETE /splice/tower/threads/{id}/messages",
+            "method": "deleteMessage",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "DELETE",
+                "path": "/splice/tower/threads/id-1/messages",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Thread.createCompletion.minimal",
+            "request": "POST /splice/tower/threads/{id}/completions",
+            "method": "createCompletion",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/threads/id-1/completions",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "threadId": null,
+                        "temperature": null,
+                        "distanceThreshold": null,
+                        "clear": null,
+                        "id": "id-1",
+                        "threadMessageId": null,
+                        "role": null,
+                        "content": null,
+                        "userId": null,
+                        "attachments": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Thread.createCompletion.full",
+            "request": "POST /splice/tower/threads/{id}/completions",
+            "method": "createCompletion",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "threadId": "thread-id-1",
+                "temperature": 68.5,
+                "distanceThreshold": 63.5,
+                "clear": true,
+                "threadMessageId": "thread-message-id-1",
+                "role": "role-1",
+                "content": "content-1",
+                "userId": "user-id-1",
+                "attachments": [
+                    "attachments-1",
+                    2
+                ]
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/threads/id-1/completions",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "threadId": "thread-id-1",
+                        "temperature": 68.5,
+                        "distanceThreshold": 63.5,
+                        "clear": true,
+                        "id": "id-1",
+                        "threadMessageId": "thread-message-id-1",
+                        "role": "role-1",
+                        "content": "content-1",
+                        "userId": "user-id-1",
+                        "attachments": [
+                            "attachments-1",
+                            2
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": "Thread.updateThreadMessage.minimal",
+            "request": "POST /splice/tower/thread-messages/{id}",
+            "method": "updateThreadMessage",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/thread-messages/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "content": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Thread.updateThreadMessage.full",
+            "request": "POST /splice/tower/thread-messages/{id}",
+            "method": "updateThreadMessage",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "content": "content-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/thread-messages/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "content": "content-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Thread.deleteThreadMessage.minimal",
+            "request": "DELETE /splice/tower/thread-messages/{id}",
+            "method": "deleteThreadMessage",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "DELETE",
+                "path": "/splice/tower/thread-messages/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

@@ -1,0 +1,215 @@
+{
+    "contract": 1,
+    "domain": "Studio",
+    "cases": [
+        {
+            "id": "Studio.createBrief.minimal",
+            "request": "POST /splice/tower/studio/briefs",
+            "method": "createBrief",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/studio/briefs",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "ideaId": null,
+                        "payload": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Studio.createBrief.full",
+            "request": "POST /splice/tower/studio/briefs",
+            "method": "createBrief",
+            "auth": "bearer",
+            "arguments": {
+                "ideaId": "idea-id-1",
+                "payload": {
+                    "payload": "payload-1"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/studio/briefs",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "ideaId": "idea-id-1",
+                        "payload": {
+                            "payload": "payload-1"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Studio.createBrief.guest",
+            "request": "POST /splice/tower/studio/briefs",
+            "method": "createBrief",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/studio/briefs",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "ideaId": null,
+                        "payload": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Studio.createBrief.anonymous",
+            "request": "POST /splice/tower/studio/briefs",
+            "method": "createBrief",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/studio/briefs",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "ideaId": null,
+                        "payload": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Studio.createIdea.minimal",
+            "request": "POST /splice/tower/studio/ideas",
+            "method": "createIdea",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/studio/ideas",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "profile": null,
+                        "payload": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Studio.createIdea.full",
+            "request": "POST /splice/tower/studio/ideas",
+            "method": "createIdea",
+            "auth": "bearer",
+            "arguments": {
+                "profile": "profile-1",
+                "payload": {
+                    "payload": "payload-1"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/studio/ideas",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "profile": "profile-1",
+                        "payload": {
+                            "payload": "payload-1"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Studio.generateComposition.minimal",
+            "request": "POST /splice/tower/studio/ideas/{id}/generate-composition",
+            "method": "generateComposition",
+            "auth": "bearer",
+            "arguments": {
+                "ideaId": "idea-id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/studio/ideas/idea-id-1/generate-composition",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": []
+                }
+            }
+        },
+        {
+            "id": "Studio.generateComposition.full",
+            "request": "POST /splice/tower/studio/ideas/{id}/generate-composition",
+            "method": "generateComposition",
+            "auth": "bearer",
+            "arguments": {
+                "ideaId": "idea-id-1",
+                "options": {
+                    "options": "options-1"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/studio/ideas/idea-id-1/generate-composition",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "options": "options-1"
+                    }
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

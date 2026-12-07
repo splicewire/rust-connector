@@ -1,0 +1,228 @@
+{
+    "contract": 1,
+    "domain": "Extensions",
+    "cases": [
+        {
+            "id": "Extensions.reportHeartbeat.minimal",
+            "request": "POST /beam/market/reporting/heartbeat",
+            "method": "reportHeartbeat",
+            "auth": "bearer",
+            "arguments": {
+                "extensions": [
+                    {
+                        "product_id": 88
+                    },
+                    {
+                        "product_id": 89
+                    }
+                ]
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/beam/market/reporting/heartbeat",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "site_id": null,
+                        "extensions": [
+                            {
+                                "product_id": 88
+                            },
+                            {
+                                "product_id": 89
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": "Extensions.reportHeartbeat.full",
+            "request": "POST /beam/market/reporting/heartbeat",
+            "method": "reportHeartbeat",
+            "auth": "bearer",
+            "arguments": {
+                "siteId": "site-id-1",
+                "extensions": [
+                    {
+                        "product_id": 88,
+                        "package": "package-1",
+                        "version": "version-1"
+                    },
+                    {
+                        "product_id": 89,
+                        "package": "package-2",
+                        "version": "version-2"
+                    }
+                ]
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/beam/market/reporting/heartbeat",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "site_id": "site-id-1",
+                        "extensions": [
+                            {
+                                "product_id": 88,
+                                "package": "package-1",
+                                "version": "version-1"
+                            },
+                            {
+                                "product_id": 89,
+                                "package": "package-2",
+                                "version": "version-2"
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": "Extensions.reportHeartbeat.guest",
+            "request": "POST /beam/market/reporting/heartbeat",
+            "method": "reportHeartbeat",
+            "auth": "guest",
+            "arguments": {
+                "extensions": [
+                    {
+                        "product_id": 88
+                    },
+                    {
+                        "product_id": 89
+                    }
+                ]
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/beam/market/reporting/heartbeat",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "site_id": null,
+                        "extensions": [
+                            {
+                                "product_id": 88
+                            },
+                            {
+                                "product_id": 89
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": "Extensions.reportHeartbeat.anonymous",
+            "request": "POST /beam/market/reporting/heartbeat",
+            "method": "reportHeartbeat",
+            "auth": "none",
+            "arguments": {
+                "extensions": [
+                    {
+                        "product_id": 88
+                    },
+                    {
+                        "product_id": 89
+                    }
+                ]
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/beam/market/reporting/heartbeat",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "site_id": null,
+                        "extensions": [
+                            {
+                                "product_id": 88
+                            },
+                            {
+                                "product_id": 89
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": "Extensions.reportUninstall.minimal",
+            "request": "POST /beam/market/reporting/uninstall",
+            "method": "reportUninstall",
+            "auth": "bearer",
+            "arguments": {
+                "productId": 85
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/beam/market/reporting/uninstall",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "site_id": null,
+                        "product_id": 85
+                    }
+                }
+            }
+        },
+        {
+            "id": "Extensions.reportUninstall.full",
+            "request": "POST /beam/market/reporting/uninstall",
+            "method": "reportUninstall",
+            "auth": "bearer",
+            "arguments": {
+                "siteId": "site-id-1",
+                "productId": 85
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/beam/market/reporting/uninstall",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "site_id": "site-id-1",
+                        "product_id": 85
+                    }
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

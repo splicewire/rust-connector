@@ -1,0 +1,356 @@
+{
+    "contract": 1,
+    "domain": "Obligations",
+    "cases": [
+        {
+            "id": "Obligations.list.minimal",
+            "request": "GET /api/v1/entity-obligations",
+            "method": "list",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-obligations",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Obligations.list.full",
+            "request": "GET /api/v1/entity-obligations",
+            "method": "list",
+            "auth": "bearer",
+            "arguments": {
+                "sort": "sort-1",
+                "page": 14,
+                "perPage": 71,
+                "filterVariant": "filter-variant-1",
+                "cursor": "cursor-1",
+                "filter": {
+                    "entityId": "entity-id-1",
+                    "filingBody": "filing-body-1"
+                }
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-obligations",
+                "query": [
+                    [
+                        "sort",
+                        "sort-1"
+                    ],
+                    [
+                        "page",
+                        "14"
+                    ],
+                    [
+                        "perPage",
+                        "71"
+                    ],
+                    [
+                        "filterVariant",
+                        "filter-variant-1"
+                    ],
+                    [
+                        "cursor",
+                        "cursor-1"
+                    ],
+                    [
+                        "filter[entityId]",
+                        "entity-id-1"
+                    ],
+                    [
+                        "filter[filingBody]",
+                        "filing-body-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Obligations.list.guest",
+            "request": "GET /api/v1/entity-obligations",
+            "method": "list",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-obligations",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Obligations.list.anonymous",
+            "request": "GET /api/v1/entity-obligations",
+            "method": "list",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-obligations",
+                "query": [],
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Obligations.show.minimal",
+            "request": "GET /api/v1/entity-obligations/{id}",
+            "method": "show",
+            "auth": "bearer",
+            "arguments": {
+                "obligationId": "obligation-id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-obligations/obligation-id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Obligations.recordReceipt.minimal",
+            "request": "POST /api/v1/entity-obligations/{id}/record-receipt",
+            "method": "recordReceipt",
+            "auth": "bearer",
+            "arguments": {
+                "obligationId": "obligation-id-1",
+                "receiptRef": "receipt-ref-1",
+                "filedOn": "filed-on-1",
+                "filedBy": "professional"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/v1/entity-obligations/obligation-id-1/record-receipt",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "receiptRef": "receipt-ref-1",
+                        "filedOn": "filed-on-1",
+                        "filedBy": "professional",
+                        "note": null,
+                        "mediaId": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Obligations.recordReceipt.full",
+            "request": "POST /api/v1/entity-obligations/{id}/record-receipt",
+            "method": "recordReceipt",
+            "auth": "bearer",
+            "arguments": {
+                "obligationId": "obligation-id-1",
+                "receiptRef": "receipt-ref-1",
+                "filedOn": "filed-on-1",
+                "filedBy": "professional",
+                "note": "note-1",
+                "mediaId": "media-id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/v1/entity-obligations/obligation-id-1/record-receipt",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "receiptRef": "receipt-ref-1",
+                        "filedOn": "filed-on-1",
+                        "filedBy": "professional",
+                        "note": "note-1",
+                        "mediaId": "media-id-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Obligations.exportResponse.minimal",
+            "request": "GET /api/v1/entity-obligations/{id}/export",
+            "method": "exportResponse",
+            "auth": "bearer",
+            "arguments": {
+                "obligationId": "obligation-id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-obligations/obligation-id-1/export",
+                "query": [
+                    [
+                        "format",
+                        "json"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Obligations.exportResponse.full",
+            "request": "GET /api/v1/entity-obligations/{id}/export",
+            "method": "exportResponse",
+            "auth": "bearer",
+            "arguments": {
+                "obligationId": "obligation-id-1",
+                "format": "format-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-obligations/obligation-id-1/export",
+                "query": [
+                    [
+                        "format",
+                        "format-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Obligations.export.minimal",
+            "request": "GET /api/v1/entity-obligations/{id}/export",
+            "method": "export",
+            "auth": "bearer",
+            "arguments": {
+                "obligationId": "obligation-id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-obligations/obligation-id-1/export",
+                "query": [
+                    [
+                        "format",
+                        "json"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Obligations.preview.minimal",
+            "request": "POST /api/v1/entity-obligations/preview",
+            "method": "preview",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1",
+                "sectionKey": "section-key-1",
+                "fields": {
+                    "fields": "fields-1"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/v1/entity-obligations/preview",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "entityId": "entity-id-1",
+                        "sectionKey": "section-key-1",
+                        "fields": {
+                            "fields": "fields-1"
+                        },
+                        "effectiveDate": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Obligations.preview.full",
+            "request": "POST /api/v1/entity-obligations/preview",
+            "method": "preview",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1",
+                "sectionKey": "section-key-1",
+                "fields": {
+                    "fields": "fields-1"
+                },
+                "effectiveDate": "effective-date-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/v1/entity-obligations/preview",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "entityId": "entity-id-1",
+                        "sectionKey": "section-key-1",
+                        "fields": {
+                            "fields": "fields-1"
+                        },
+                        "effectiveDate": "effective-date-1"
+                    }
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

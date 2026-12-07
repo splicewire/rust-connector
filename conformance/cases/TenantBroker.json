@@ -1,0 +1,199 @@
+{
+    "contract": 1,
+    "domain": "TenantBroker",
+    "cases": [
+        {
+            "id": "TenantBroker.create.minimal",
+            "request": "POST /api/broker/tenants",
+            "method": "create",
+            "auth": "bearer",
+            "arguments": {
+                "slug": "slug-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/broker/tenants",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "slug": "slug-1",
+                        "name": null,
+                        "ownerEmail": null,
+                        "planSlug": null,
+                        "storage": null,
+                        "scaffoldPackSlugs": null,
+                        "commitmentMonths": null,
+                        "callbackUrl": null,
+                        "callbackToken": null,
+                        "parentTenantId": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "TenantBroker.create.full",
+            "request": "POST /api/broker/tenants",
+            "method": "create",
+            "auth": "bearer",
+            "arguments": {
+                "slug": "slug-1",
+                "name": "name-1",
+                "ownerEmail": "owner-email-1",
+                "planSlug": "plan-slug-1",
+                "storage": "storage-1",
+                "scaffoldPackSlugs": [
+                    "scaffold-pack-slugs-1",
+                    2
+                ],
+                "commitmentMonths": 61,
+                "callbackUrl": "callback-url-1",
+                "callbackToken": "callback-token-1",
+                "parentTenantId": "parent-tenant-id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/broker/tenants",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "slug": "slug-1",
+                        "name": "name-1",
+                        "ownerEmail": "owner-email-1",
+                        "planSlug": "plan-slug-1",
+                        "storage": "storage-1",
+                        "scaffoldPackSlugs": [
+                            "scaffold-pack-slugs-1",
+                            2
+                        ],
+                        "commitmentMonths": 61,
+                        "callbackUrl": "callback-url-1",
+                        "callbackToken": "callback-token-1",
+                        "parentTenantId": "parent-tenant-id-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "TenantBroker.create.guest",
+            "request": "POST /api/broker/tenants",
+            "method": "create",
+            "auth": "guest",
+            "arguments": {
+                "slug": "slug-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/broker/tenants",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "slug": "slug-1",
+                        "name": null,
+                        "ownerEmail": null,
+                        "planSlug": null,
+                        "storage": null,
+                        "scaffoldPackSlugs": null,
+                        "commitmentMonths": null,
+                        "callbackUrl": null,
+                        "callbackToken": null,
+                        "parentTenantId": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "TenantBroker.create.anonymous",
+            "request": "POST /api/broker/tenants",
+            "method": "create",
+            "auth": "none",
+            "arguments": {
+                "slug": "slug-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/broker/tenants",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "slug": "slug-1",
+                        "name": null,
+                        "ownerEmail": null,
+                        "planSlug": null,
+                        "storage": null,
+                        "scaffoldPackSlugs": null,
+                        "commitmentMonths": null,
+                        "callbackUrl": null,
+                        "callbackToken": null,
+                        "parentTenantId": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "TenantBroker.show.minimal",
+            "request": "GET /api/v1/broker/tenants/{id}",
+            "method": "show",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/broker/tenants/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "TenantBroker.listChildren.minimal",
+            "request": "GET /api/v1/broker/tenants/{broker}/children",
+            "method": "listChildren",
+            "auth": "bearer",
+            "arguments": {
+                "brokerId": "broker-id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/broker/tenants/broker-id-1/children",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

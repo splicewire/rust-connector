@@ -38,6 +38,7 @@
         "src/api/tags.rs",
         "src/api/tenant_broker.rs",
         "src/api/thread.rs",
-        "src/api/types.rs"
+        "src/api/types.rs",
+        "tests/conformance/table.rs"
     ]
 }

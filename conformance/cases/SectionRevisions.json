@@ -1,0 +1,137 @@
+{
+    "contract": 1,
+    "domain": "SectionRevisions",
+    "cases": [
+        {
+            "id": "SectionRevisions.list.minimal",
+            "request": "GET /api/v1/entity-section-revisions",
+            "method": "list",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-section-revisions",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "SectionRevisions.list.full",
+            "request": "GET /api/v1/entity-section-revisions",
+            "method": "list",
+            "auth": "bearer",
+            "arguments": {
+                "page": 14,
+                "perPage": 71,
+                "filterVariant": "filter-variant-1",
+                "cursor": "cursor-1",
+                "filter": {
+                    "entityId": "entity-id-1",
+                    "section": "section-1"
+                }
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-section-revisions",
+                "query": [
+                    [
+                        "page",
+                        "14"
+                    ],
+                    [
+                        "perPage",
+                        "71"
+                    ],
+                    [
+                        "filterVariant",
+                        "filter-variant-1"
+                    ],
+                    [
+                        "cursor",
+                        "cursor-1"
+                    ],
+                    [
+                        "filter[entityId]",
+                        "entity-id-1"
+                    ],
+                    [
+                        "filter[section]",
+                        "section-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "SectionRevisions.list.guest",
+            "request": "GET /api/v1/entity-section-revisions",
+            "method": "list",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-section-revisions",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "SectionRevisions.list.anonymous",
+            "request": "GET /api/v1/entity-section-revisions",
+            "method": "list",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-section-revisions",
+                "query": [],
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "SectionRevisions.show.minimal",
+            "request": "GET /api/v1/entity-section-revisions/{id}",
+            "method": "show",
+            "auth": "bearer",
+            "arguments": {
+                "revisionId": "revision-id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/entity-section-revisions/revision-id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

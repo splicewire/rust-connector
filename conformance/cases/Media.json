@@ -1,0 +1,505 @@
+{
+    "contract": 1,
+    "domain": "Media",
+    "cases": [
+        {
+            "id": "Media.downloadMedium.minimal",
+            "request": "GET /beam/media/{id}/download",
+            "method": "downloadMedium",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/beam/media/id-1/download",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Media.downloadMedium.guest",
+            "request": "GET /beam/media/{id}/download",
+            "method": "downloadMedium",
+            "auth": "guest",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/beam/media/id-1/download",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Media.downloadMedium.anonymous",
+            "request": "GET /beam/media/{id}/download",
+            "method": "downloadMedium",
+            "auth": "none",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/beam/media/id-1/download",
+                "query": [],
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Media.analyze.minimal",
+            "request": "POST /beam/media/{id}/analyze",
+            "method": "analyze",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "measurement": "measurement-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/beam/media/id-1/analyze",
+                "query": [
+                    [
+                        "async",
+                        "0"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "measurement": "measurement-1",
+                        "params": [],
+                        "binding": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Media.analyze.full",
+            "request": "POST /beam/media/{id}/analyze",
+            "method": "analyze",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "measurement": "measurement-1",
+                "params": {
+                    "params": "params-1"
+                },
+                "binding": "binding-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/beam/media/id-1/analyze",
+                "query": [
+                    [
+                        "async",
+                        "0"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "measurement": "measurement-1",
+                        "params": {
+                            "params": "params-1"
+                        },
+                        "binding": "binding-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Media.separate.minimal",
+            "request": "POST /beam/media/{id}/separate",
+            "method": "separate",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/beam/media/id-1/separate",
+                "query": [
+                    [
+                        "async",
+                        "1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "stem_set": "two_stem",
+                        "params": [],
+                        "binding": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Media.separate.full",
+            "request": "POST /beam/media/{id}/separate",
+            "method": "separate",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "stemSet": "stem-set-1",
+                "params": {
+                    "params": "params-1"
+                },
+                "binding": "binding-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/beam/media/id-1/separate",
+                "query": [
+                    [
+                        "async",
+                        "1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "stem_set": "stem-set-1",
+                        "params": {
+                            "params": "params-1"
+                        },
+                        "binding": "binding-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Media.separation.minimal",
+            "request": "GET /beam/media/{id}/separation",
+            "method": "separation",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/beam/media/id-1/separation",
+                "query": [
+                    [
+                        "stem_set",
+                        "two_stem"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Media.separation.full",
+            "request": "GET /beam/media/{id}/separation",
+            "method": "separation",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "stemSet": "stem-set-1",
+                "params": "params-1",
+                "binding": "binding-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/beam/media/id-1/separation",
+                "query": [
+                    [
+                        "stem_set",
+                        "stem-set-1"
+                    ],
+                    [
+                        "params",
+                        "params-1"
+                    ],
+                    [
+                        "binding",
+                        "binding-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Media.transcribe.minimal",
+            "request": "POST /beam/media/{id}/transcribe",
+            "method": "transcribe",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/beam/media/id-1/transcribe",
+                "query": [
+                    [
+                        "async",
+                        "1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "binding": null,
+                        "stages": [],
+                        "tempo_prior": null,
+                        "params": [],
+                        "plan": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Media.transcribe.full",
+            "request": "POST /beam/media/{id}/transcribe",
+            "method": "transcribe",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "binding": "binding-1",
+                "stages": {
+                    "stages-key-1": "stages-key-1-1",
+                    "stages-key-2": "stages-key-2-1"
+                },
+                "tempoPrior": 26,
+                "params": {
+                    "params": "params-1"
+                },
+                "plan": "20fd6e97-8ea4-4993-8462-77c04d464b9f"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/beam/media/id-1/transcribe",
+                "query": [
+                    [
+                        "async",
+                        "1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "binding": "binding-1",
+                        "stages": {
+                            "stages-key-1": "stages-key-1-1",
+                            "stages-key-2": "stages-key-2-1"
+                        },
+                        "tempo_prior": 26,
+                        "params": {
+                            "params": "params-1"
+                        },
+                        "plan": "20fd6e97-8ea4-4993-8462-77c04d464b9f"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Media.transcription.minimal",
+            "request": "GET /beam/media/{id}/transcription",
+            "method": "transcription",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/beam/media/id-1/transcription",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Media.transcription.full",
+            "request": "GET /beam/media/{id}/transcription",
+            "method": "transcription",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "runKey": "run-key-1",
+                "binding": "binding-1",
+                "stages": "stages-1",
+                "tempoPrior": 26,
+                "params": "params-1",
+                "plan": "plan-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/beam/media/id-1/transcription",
+                "query": [
+                    [
+                        "run_key",
+                        "run-key-1"
+                    ],
+                    [
+                        "binding",
+                        "binding-1"
+                    ],
+                    [
+                        "stages",
+                        "stages-1"
+                    ],
+                    [
+                        "tempo_prior",
+                        "26"
+                    ],
+                    [
+                        "params",
+                        "params-1"
+                    ],
+                    [
+                        "plan",
+                        "plan-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Media.synthesize.minimal",
+            "request": "POST /beam/media/{id}/synthesize",
+            "method": "synthesize",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/beam/media/id-1/synthesize",
+                "query": [
+                    [
+                        "async",
+                        "1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Media.synthesis.minimal",
+            "request": "GET /beam/media/{id}/synthesis",
+            "method": "synthesis",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/beam/media/id-1/synthesis",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Media.synthesis.full",
+            "request": "GET /beam/media/{id}/synthesis",
+            "method": "synthesis",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "runKey": "run-key-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/beam/media/id-1/synthesis",
+                "query": [
+                    [
+                        "run_key",
+                        "run-key-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

@@ -1,0 +1,184 @@
+{
+    "contract": 1,
+    "domain": "Schemas",
+    "cases": [
+        {
+            "id": "Schemas.store.minimal",
+            "request": "POST /beam/schemas",
+            "method": "store",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/beam/schemas",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "schema": [],
+                        "registrationConfirmation": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Schemas.store.full",
+            "request": "POST /beam/schemas",
+            "method": "store",
+            "auth": "bearer",
+            "arguments": {
+                "schema": {
+                    "schema": "schema-1"
+                },
+                "registrationConfirmation": {
+                    "schemaFingerprint": "schema-fingerprint-1",
+                    "publishedVersions": {
+                        "published-versions-key-1": "published-versions-key-1-1",
+                        "published-versions-key-2": "published-versions-key-2-1"
+                    }
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/beam/schemas",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "schema": {
+                            "schema": "schema-1"
+                        },
+                        "registrationConfirmation": {
+                            "schemaFingerprint": "schema-fingerprint-1",
+                            "publishedVersions": {
+                                "published-versions-key-1": "published-versions-key-1-1",
+                                "published-versions-key-2": "published-versions-key-2-1"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Schemas.store.guest",
+            "request": "POST /beam/schemas",
+            "method": "store",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/beam/schemas",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "schema": [],
+                        "registrationConfirmation": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Schemas.store.anonymous",
+            "request": "POST /beam/schemas",
+            "method": "store",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/beam/schemas",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "schema": [],
+                        "registrationConfirmation": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Schemas.get.minimal",
+            "request": "GET /beam/schemas/{id}",
+            "method": "get",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/beam/schemas/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Schemas.latest.minimal",
+            "request": "GET /beam/schemas/{stem}/latest",
+            "method": "latest",
+            "auth": "bearer",
+            "arguments": {
+                "stem": "stem-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/beam/schemas/stem-1/latest",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Schemas.versions.minimal",
+            "request": "GET /beam/schemas/{stem}/versions",
+            "method": "versions",
+            "auth": "bearer",
+            "arguments": {
+                "stem": "stem-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/beam/schemas/stem-1/versions",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

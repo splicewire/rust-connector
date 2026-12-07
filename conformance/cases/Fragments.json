@@ -1,0 +1,614 @@
+{
+    "contract": 1,
+    "domain": "Fragments",
+    "cases": [
+        {
+            "id": "Fragments.attach.minimal",
+            "request": "POST /splice/tower/fragments/attach",
+            "method": "attach",
+            "auth": "bearer",
+            "arguments": {
+                "file": {
+                    "filename": "file-1.txt",
+                    "content": "file-1-contents"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/fragments/attach",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "multipart/form-data"
+                },
+                "body": {
+                    "kind": "multipart",
+                    "parts": [
+                        {
+                            "name": "file",
+                            "filename": "file-1.txt",
+                            "content": "file-1-contents"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "Fragments.attach.full",
+            "request": "POST /splice/tower/fragments/attach",
+            "method": "attach",
+            "auth": "bearer",
+            "arguments": {
+                "file": {
+                    "filename": "file-1.txt",
+                    "content": "file-1-contents"
+                },
+                "tags": [
+                    "tags-1",
+                    2
+                ]
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/fragments/attach",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "multipart/form-data"
+                },
+                "body": {
+                    "kind": "multipart",
+                    "parts": [
+                        {
+                            "name": "file",
+                            "filename": "file-1.txt",
+                            "content": "file-1-contents"
+                        },
+                        {
+                            "name": "tags",
+                            "content": "tags-1"
+                        },
+                        {
+                            "name": "tags",
+                            "content": "2"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "Fragments.attach.guest",
+            "request": "POST /splice/tower/fragments/attach",
+            "method": "attach",
+            "auth": "guest",
+            "arguments": {
+                "file": {
+                    "filename": "file-1.txt",
+                    "content": "file-1-contents"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/fragments/attach",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "multipart/form-data",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "multipart",
+                    "parts": [
+                        {
+                            "name": "file",
+                            "filename": "file-1.txt",
+                            "content": "file-1-contents"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "Fragments.attach.anonymous",
+            "request": "POST /splice/tower/fragments/attach",
+            "method": "attach",
+            "auth": "none",
+            "arguments": {
+                "file": {
+                    "filename": "file-1.txt",
+                    "content": "file-1-contents"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/fragments/attach",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "multipart/form-data"
+                },
+                "body": {
+                    "kind": "multipart",
+                    "parts": [
+                        {
+                            "name": "file",
+                            "filename": "file-1.txt",
+                            "content": "file-1-contents"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "Fragments.ingestFile.minimal",
+            "request": "POST /splice/tower/fragments/ingest",
+            "method": "ingestFile",
+            "auth": "bearer",
+            "arguments": {
+                "file": {
+                    "filename": "file-1.txt",
+                    "content": "file-1-contents"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/fragments/ingest",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "multipart/form-data"
+                },
+                "body": {
+                    "kind": "multipart",
+                    "parts": [
+                        {
+                            "name": "file",
+                            "filename": "file-1.txt",
+                            "content": "file-1-contents"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "Fragments.ingestFile.full",
+            "request": "POST /splice/tower/fragments/ingest",
+            "method": "ingestFile",
+            "auth": "bearer",
+            "arguments": {
+                "file": {
+                    "filename": "file-1.txt",
+                    "content": "file-1-contents"
+                },
+                "tags": [
+                    "tags-1",
+                    2
+                ],
+                "silos": [
+                    "silos-1",
+                    2
+                ],
+                "source": "source-1",
+                "sourceType": "source-type-1",
+                "autoChunkSize": 99
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/fragments/ingest",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "multipart/form-data"
+                },
+                "body": {
+                    "kind": "multipart",
+                    "parts": [
+                        {
+                            "name": "file",
+                            "filename": "file-1.txt",
+                            "content": "file-1-contents"
+                        },
+                        {
+                            "name": "tags",
+                            "content": "tags-1"
+                        },
+                        {
+                            "name": "tags",
+                            "content": "2"
+                        },
+                        {
+                            "name": "silos",
+                            "content": "silos-1"
+                        },
+                        {
+                            "name": "silos",
+                            "content": "2"
+                        },
+                        {
+                            "name": "source",
+                            "content": "source-1"
+                        },
+                        {
+                            "name": "sourceType",
+                            "content": "source-type-1"
+                        },
+                        {
+                            "name": "autoChunkSize",
+                            "content": "99"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "Fragments.getIngestRun.minimal",
+            "request": "GET /splice/tower/ingest-runs/{id}",
+            "method": "getIngestRun",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/ingest-runs/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Fragments.getFragment.minimal",
+            "request": "GET /splice/tower/fragments/{id}",
+            "method": "getFragment",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/fragments/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Fragments.updateFragment.minimal",
+            "request": "POST /splice/tower/fragments/{id}",
+            "method": "updateFragment",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/fragments/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "id": "id-1",
+                        "name": null,
+                        "slug": null,
+                        "externalRef": null,
+                        "text": null,
+                        "contentType": null,
+                        "parentId": null,
+                        "order": null,
+                        "meta": null,
+                        "autoChunkSize": null,
+                        "generateEmbeddings": null,
+                        "extractGraphEntities": null,
+                        "userId": null,
+                        "tags": null,
+                        "silos": null,
+                        "model": null,
+                        "user": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Fragments.updateFragment.full",
+            "request": "POST /splice/tower/fragments/{id}",
+            "method": "updateFragment",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "name": "name-1",
+                "slug": "slug-1",
+                "externalRef": "external-ref-1",
+                "text": "text-1",
+                "contentType": "content-type-1",
+                "parentId": "parent-id-1",
+                "order": 40,
+                "meta": [
+                    "meta-1",
+                    2
+                ],
+                "autoChunkSize": 99,
+                "generateEmbeddings": true,
+                "extractGraphEntities": true,
+                "userId": "user-id-1",
+                "tags": [
+                    "tags-1",
+                    2
+                ],
+                "silos": [
+                    "silos-1",
+                    2
+                ],
+                "model": "model-1",
+                "user": "user-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/fragments/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "id": "id-1",
+                        "name": "name-1",
+                        "slug": "slug-1",
+                        "externalRef": "external-ref-1",
+                        "text": "text-1",
+                        "contentType": "content-type-1",
+                        "parentId": "parent-id-1",
+                        "order": 40,
+                        "meta": [
+                            "meta-1",
+                            2
+                        ],
+                        "autoChunkSize": 99,
+                        "generateEmbeddings": true,
+                        "extractGraphEntities": true,
+                        "userId": "user-id-1",
+                        "tags": [
+                            "tags-1",
+                            2
+                        ],
+                        "silos": [
+                            "silos-1",
+                            2
+                        ],
+                        "model": "model-1",
+                        "user": "user-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Fragments.deleteFragment.minimal",
+            "request": "DELETE /splice/tower/fragments/{id}",
+            "method": "deleteFragment",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1"
+            },
+            "expect": {
+                "method": "DELETE",
+                "path": "/splice/tower/fragments/id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Fragments.listFragments.minimal",
+            "request": "GET /splice/tower/fragments",
+            "method": "listFragments",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/fragments",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Fragments.listFragments.full",
+            "request": "GET /splice/tower/fragments",
+            "method": "listFragments",
+            "auth": "bearer",
+            "arguments": {
+                "sort": "sort-1",
+                "include": "include-1",
+                "page": 14,
+                "perPage": 71,
+                "filter": {
+                    "concept": "concept-1",
+                    "contentType": "content-type-1"
+                }
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/fragments",
+                "query": [
+                    [
+                        "sort",
+                        "sort-1"
+                    ],
+                    [
+                        "include",
+                        "include-1"
+                    ],
+                    [
+                        "page",
+                        "14"
+                    ],
+                    [
+                        "perPage",
+                        "71"
+                    ],
+                    [
+                        "filter[concept]",
+                        "concept-1"
+                    ],
+                    [
+                        "filter[contentType]",
+                        "content-type-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Fragments.createFragment.minimal",
+            "request": "POST /splice/tower/fragments",
+            "method": "createFragment",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/fragments",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "id": null,
+                        "name": null,
+                        "slug": null,
+                        "externalRef": null,
+                        "text": null,
+                        "contentType": null,
+                        "parentId": null,
+                        "order": null,
+                        "meta": null,
+                        "autoChunkSize": null,
+                        "generateEmbeddings": null,
+                        "extractGraphEntities": null,
+                        "userId": null,
+                        "tags": null,
+                        "silos": null,
+                        "model": null,
+                        "user": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Fragments.createFragment.full",
+            "request": "POST /splice/tower/fragments",
+            "method": "createFragment",
+            "auth": "bearer",
+            "arguments": {
+                "id": "id-1",
+                "name": "name-1",
+                "slug": "slug-1",
+                "externalRef": "external-ref-1",
+                "text": "text-1",
+                "contentType": "content-type-1",
+                "parentId": "parent-id-1",
+                "order": 40,
+                "meta": [
+                    "meta-1",
+                    2
+                ],
+                "autoChunkSize": 99,
+                "generateEmbeddings": true,
+                "extractGraphEntities": true,
+                "userId": "user-id-1",
+                "tags": [
+                    "tags-1",
+                    2
+                ],
+                "silos": [
+                    "silos-1",
+                    2
+                ],
+                "model": "model-1",
+                "user": "user-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/fragments",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "id": "id-1",
+                        "name": "name-1",
+                        "slug": "slug-1",
+                        "externalRef": "external-ref-1",
+                        "text": "text-1",
+                        "contentType": "content-type-1",
+                        "parentId": "parent-id-1",
+                        "order": 40,
+                        "meta": [
+                            "meta-1",
+                            2
+                        ],
+                        "autoChunkSize": 99,
+                        "generateEmbeddings": true,
+                        "extractGraphEntities": true,
+                        "userId": "user-id-1",
+                        "tags": [
+                            "tags-1",
+                            2
+                        ],
+                        "silos": [
+                            "silos-1",
+                            2
+                        ],
+                        "model": "model-1",
+                        "user": "user-1"
+                    }
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

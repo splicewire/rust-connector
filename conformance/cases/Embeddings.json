@@ -1,0 +1,143 @@
+{
+    "contract": 1,
+    "domain": "Embeddings",
+    "cases": [
+        {
+            "id": "Embeddings.createEmbedding.minimal",
+            "request": "POST /splice/tower/embeddings",
+            "method": "createEmbedding",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/embeddings",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "input": null,
+                        "model": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Embeddings.createEmbedding.full",
+            "request": "POST /splice/tower/embeddings",
+            "method": "createEmbedding",
+            "auth": "bearer",
+            "arguments": {
+                "input": "input-1",
+                "model": "model-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/embeddings",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "input": "input-1",
+                        "model": "model-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Embeddings.createEmbedding.guest",
+            "request": "POST /splice/tower/embeddings",
+            "method": "createEmbedding",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/embeddings",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "input": null,
+                        "model": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Embeddings.createEmbedding.anonymous",
+            "request": "POST /splice/tower/embeddings",
+            "method": "createEmbedding",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/embeddings",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "input": null,
+                        "model": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Embeddings.listEmbedding.minimal",
+            "request": "GET /splice/tower/embeddings",
+            "method": "listEmbedding",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/embeddings",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Embeddings.listSimilar.minimal",
+            "request": "GET /splice/tower/embeddings/similar",
+            "method": "listSimilar",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/embeddings/similar",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

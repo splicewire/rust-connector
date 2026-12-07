@@ -1,0 +1,63 @@
+{
+    "contract": 1,
+    "domain": "Models",
+    "cases": [
+        {
+            "id": "Models.listModel.minimal",
+            "request": "GET /splice/tower/system/models",
+            "method": "listModel",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/system/models",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Models.listModel.guest",
+            "request": "GET /splice/tower/system/models",
+            "method": "listModel",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/system/models",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Models.listModel.anonymous",
+            "request": "GET /splice/tower/system/models",
+            "method": "listModel",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/system/models",
+                "query": [],
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

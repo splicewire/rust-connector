@@ -1,0 +1,889 @@
+{
+    "contract": 1,
+    "domain": "Determination",
+    "cases": [
+        {
+            "id": "Determination.checkDeclaration.minimal",
+            "request": "POST /splice/tower/declarations/check",
+            "method": "checkDeclaration",
+            "auth": "bearer",
+            "arguments": {
+                "name": "name-1",
+                "declaration": {
+                    "mccs": [
+                        "mccs-1",
+                        2
+                    ]
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/declarations/check",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "name": "name-1",
+                        "declaration": {
+                            "mccs": [
+                                "mccs-1",
+                                2
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Determination.checkDeclaration.full",
+            "request": "POST /splice/tower/declarations/check",
+            "method": "checkDeclaration",
+            "auth": "bearer",
+            "arguments": {
+                "name": "name-1",
+                "declaration": {
+                    "mccs": [
+                        "mccs-1",
+                        2
+                    ],
+                    "listings": [
+                        "listings-1",
+                        2
+                    ],
+                    "labeling": "labeling-1",
+                    "acceptsCrypto": false,
+                    "sellsToStates": [
+                        "sells-to-states-1",
+                        2
+                    ],
+                    "websites": [
+                        {
+                            "url": "url-1"
+                        },
+                        {
+                            "url": "url-2"
+                        }
+                    ],
+                    "checkoutCaptures": [
+                        {
+                            "captureId": "capture-id-1",
+                            "url": "url-1",
+                            "capturedAt": "captured-at-1",
+                            "descriptor": "descriptor-1",
+                            "showsTotalBeforePayment": false,
+                            "showsRefundPolicy": false,
+                            "showsCancellationTerms": false
+                        },
+                        {
+                            "captureId": "capture-id-2",
+                            "url": "url-2",
+                            "capturedAt": "captured-at-2",
+                            "descriptor": "descriptor-2",
+                            "showsTotalBeforePayment": true,
+                            "showsRefundPolicy": true,
+                            "showsCancellationTerms": true
+                        }
+                    ],
+                    "agreementTerms": [
+                        {
+                            "agreementValueId": "agreement-value-id-1",
+                            "field": "field-1",
+                            "value": "value-1"
+                        },
+                        {
+                            "agreementValueId": "agreement-value-id-2",
+                            "field": "field-2",
+                            "value": "value-2"
+                        }
+                    ],
+                    "processorWindowMetrics": [
+                        {
+                            "metric": "metric-1",
+                            "value": 88.5,
+                            "windowStart": "window-start-1",
+                            "windowEnd": "window-end-1"
+                        },
+                        {
+                            "metric": "metric-2",
+                            "value": 89.5,
+                            "windowStart": "window-start-2",
+                            "windowEnd": "window-end-2"
+                        }
+                    ],
+                    "pages": [
+                        {
+                            "pageId": "page-id-1",
+                            "locator": "locator-1",
+                            "sha256": "sha256-1",
+                            "capturedAt": "captured-at-1",
+                            "showsRefundPolicy": false,
+                            "showsTermsOfService": true,
+                            "disclosesBusinessContact": true
+                        },
+                        {
+                            "pageId": "page-id-2",
+                            "locator": "locator-2",
+                            "sha256": "sha256-2",
+                            "capturedAt": "captured-at-2",
+                            "showsRefundPolicy": true,
+                            "showsTermsOfService": false,
+                            "disclosesBusinessContact": false
+                        }
+                    ],
+                    "catalogListings": [
+                        {
+                            "listingId": "listing-id-1",
+                            "title": "title-1",
+                            "makesHealthClaim": false,
+                            "statesResearchUseOnly": true
+                        },
+                        {
+                            "listingId": "listing-id-2",
+                            "title": "title-2",
+                            "makesHealthClaim": true,
+                            "statesResearchUseOnly": false
+                        }
+                    ]
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/declarations/check",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "name": "name-1",
+                        "declaration": {
+                            "mccs": [
+                                "mccs-1",
+                                2
+                            ],
+                            "listings": [
+                                "listings-1",
+                                2
+                            ],
+                            "labeling": "labeling-1",
+                            "acceptsCrypto": false,
+                            "sellsToStates": [
+                                "sells-to-states-1",
+                                2
+                            ],
+                            "websites": [
+                                {
+                                    "url": "url-1"
+                                },
+                                {
+                                    "url": "url-2"
+                                }
+                            ],
+                            "checkoutCaptures": [
+                                {
+                                    "captureId": "capture-id-1",
+                                    "url": "url-1",
+                                    "capturedAt": "captured-at-1",
+                                    "descriptor": "descriptor-1",
+                                    "showsTotalBeforePayment": false,
+                                    "showsRefundPolicy": false,
+                                    "showsCancellationTerms": false
+                                },
+                                {
+                                    "captureId": "capture-id-2",
+                                    "url": "url-2",
+                                    "capturedAt": "captured-at-2",
+                                    "descriptor": "descriptor-2",
+                                    "showsTotalBeforePayment": true,
+                                    "showsRefundPolicy": true,
+                                    "showsCancellationTerms": true
+                                }
+                            ],
+                            "agreementTerms": [
+                                {
+                                    "agreementValueId": "agreement-value-id-1",
+                                    "field": "field-1",
+                                    "value": "value-1"
+                                },
+                                {
+                                    "agreementValueId": "agreement-value-id-2",
+                                    "field": "field-2",
+                                    "value": "value-2"
+                                }
+                            ],
+                            "processorWindowMetrics": [
+                                {
+                                    "metric": "metric-1",
+                                    "value": 88.5,
+                                    "windowStart": "window-start-1",
+                                    "windowEnd": "window-end-1"
+                                },
+                                {
+                                    "metric": "metric-2",
+                                    "value": 89.5,
+                                    "windowStart": "window-start-2",
+                                    "windowEnd": "window-end-2"
+                                }
+                            ],
+                            "pages": [
+                                {
+                                    "pageId": "page-id-1",
+                                    "locator": "locator-1",
+                                    "sha256": "sha256-1",
+                                    "capturedAt": "captured-at-1",
+                                    "showsRefundPolicy": false,
+                                    "showsTermsOfService": true,
+                                    "disclosesBusinessContact": true
+                                },
+                                {
+                                    "pageId": "page-id-2",
+                                    "locator": "locator-2",
+                                    "sha256": "sha256-2",
+                                    "capturedAt": "captured-at-2",
+                                    "showsRefundPolicy": true,
+                                    "showsTermsOfService": false,
+                                    "disclosesBusinessContact": false
+                                }
+                            ],
+                            "catalogListings": [
+                                {
+                                    "listingId": "listing-id-1",
+                                    "title": "title-1",
+                                    "makesHealthClaim": false,
+                                    "statesResearchUseOnly": true
+                                },
+                                {
+                                    "listingId": "listing-id-2",
+                                    "title": "title-2",
+                                    "makesHealthClaim": true,
+                                    "statesResearchUseOnly": false
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Determination.checkDeclaration.guest",
+            "request": "POST /splice/tower/declarations/check",
+            "method": "checkDeclaration",
+            "auth": "guest",
+            "arguments": {
+                "name": "name-1",
+                "declaration": {
+                    "mccs": [
+                        "mccs-1",
+                        2
+                    ]
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/declarations/check",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "name": "name-1",
+                        "declaration": {
+                            "mccs": [
+                                "mccs-1",
+                                2
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Determination.checkDeclaration.anonymous",
+            "request": "POST /splice/tower/declarations/check",
+            "method": "checkDeclaration",
+            "auth": "none",
+            "arguments": {
+                "name": "name-1",
+                "declaration": {
+                    "mccs": [
+                        "mccs-1",
+                        2
+                    ]
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/declarations/check",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "name": "name-1",
+                        "declaration": {
+                            "mccs": [
+                                "mccs-1",
+                                2
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Determination.recheckDeclaration.minimal",
+            "request": "POST /splice/tower/declarations/{id}/recheck",
+            "method": "recheckDeclaration",
+            "auth": "bearer",
+            "arguments": {
+                "declarationId": "declaration-id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/declarations/declaration-id-1/recheck",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Determination.declarationResult.minimal",
+            "request": "GET /splice/tower/declarations/{id}/result",
+            "method": "declarationResult",
+            "auth": "bearer",
+            "arguments": {
+                "declarationId": "declaration-id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/declarations/declaration-id-1/result",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Determination.getDeclaration.minimal",
+            "request": "GET /api/declarations/{id}",
+            "method": "getDeclaration",
+            "auth": "bearer",
+            "arguments": {
+                "declarationId": "declaration-id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/declarations/declaration-id-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Determination.exportDisclosureResponse.minimal",
+            "request": "GET /api/disclosures/{id}/export",
+            "method": "exportDisclosureResponse",
+            "auth": "bearer",
+            "arguments": {
+                "disclosureId": "disclosure-id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/disclosures/disclosure-id-1/export",
+                "query": [
+                    [
+                        "format",
+                        "html"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Determination.exportDisclosureResponse.full",
+            "request": "GET /api/disclosures/{id}/export",
+            "method": "exportDisclosureResponse",
+            "auth": "bearer",
+            "arguments": {
+                "disclosureId": "disclosure-id-1",
+                "format": "format-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/disclosures/disclosure-id-1/export",
+                "query": [
+                    [
+                        "format",
+                        "format-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Determination.exportDisclosure.minimal",
+            "request": "GET /api/disclosures/{id}/export",
+            "method": "exportDisclosure",
+            "auth": "bearer",
+            "arguments": {
+                "disclosureId": "disclosure-id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/disclosures/disclosure-id-1/export",
+                "query": [
+                    [
+                        "format",
+                        "json"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Determination.reviseDeclaration.minimal",
+            "request": "POST /splice/tower/declarations/{id}/revise",
+            "method": "reviseDeclaration",
+            "auth": "bearer",
+            "arguments": {
+                "declarationId": "declaration-id-1",
+                "declaration": {
+                    "mccs": [
+                        "mccs-1",
+                        2
+                    ]
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/declarations/declaration-id-1/revise",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "declaration": {
+                            "mccs": [
+                                "mccs-1",
+                                2
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Determination.reviseDeclaration.full",
+            "request": "POST /splice/tower/declarations/{id}/revise",
+            "method": "reviseDeclaration",
+            "auth": "bearer",
+            "arguments": {
+                "declarationId": "declaration-id-1",
+                "declaration": {
+                    "mccs": [
+                        "mccs-1",
+                        2
+                    ],
+                    "listings": [
+                        "listings-1",
+                        2
+                    ],
+                    "labeling": "labeling-1",
+                    "acceptsCrypto": false,
+                    "sellsToStates": [
+                        "sells-to-states-1",
+                        2
+                    ],
+                    "websites": [
+                        {
+                            "url": "url-1"
+                        },
+                        {
+                            "url": "url-2"
+                        }
+                    ],
+                    "checkoutCaptures": [
+                        {
+                            "captureId": "capture-id-1",
+                            "url": "url-1",
+                            "capturedAt": "captured-at-1",
+                            "descriptor": "descriptor-1",
+                            "showsTotalBeforePayment": false,
+                            "showsRefundPolicy": false,
+                            "showsCancellationTerms": false
+                        },
+                        {
+                            "captureId": "capture-id-2",
+                            "url": "url-2",
+                            "capturedAt": "captured-at-2",
+                            "descriptor": "descriptor-2",
+                            "showsTotalBeforePayment": true,
+                            "showsRefundPolicy": true,
+                            "showsCancellationTerms": true
+                        }
+                    ],
+                    "agreementTerms": [
+                        {
+                            "agreementValueId": "agreement-value-id-1",
+                            "field": "field-1",
+                            "value": "value-1"
+                        },
+                        {
+                            "agreementValueId": "agreement-value-id-2",
+                            "field": "field-2",
+                            "value": "value-2"
+                        }
+                    ],
+                    "processorWindowMetrics": [
+                        {
+                            "metric": "metric-1",
+                            "value": 88.5,
+                            "windowStart": "window-start-1",
+                            "windowEnd": "window-end-1"
+                        },
+                        {
+                            "metric": "metric-2",
+                            "value": 89.5,
+                            "windowStart": "window-start-2",
+                            "windowEnd": "window-end-2"
+                        }
+                    ],
+                    "pages": [
+                        {
+                            "pageId": "page-id-1",
+                            "locator": "locator-1",
+                            "sha256": "sha256-1",
+                            "capturedAt": "captured-at-1",
+                            "showsRefundPolicy": false,
+                            "showsTermsOfService": true,
+                            "disclosesBusinessContact": true
+                        },
+                        {
+                            "pageId": "page-id-2",
+                            "locator": "locator-2",
+                            "sha256": "sha256-2",
+                            "capturedAt": "captured-at-2",
+                            "showsRefundPolicy": true,
+                            "showsTermsOfService": false,
+                            "disclosesBusinessContact": false
+                        }
+                    ],
+                    "catalogListings": [
+                        {
+                            "listingId": "listing-id-1",
+                            "title": "title-1",
+                            "makesHealthClaim": false,
+                            "statesResearchUseOnly": true
+                        },
+                        {
+                            "listingId": "listing-id-2",
+                            "title": "title-2",
+                            "makesHealthClaim": true,
+                            "statesResearchUseOnly": false
+                        }
+                    ]
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/declarations/declaration-id-1/revise",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "declaration": {
+                            "mccs": [
+                                "mccs-1",
+                                2
+                            ],
+                            "listings": [
+                                "listings-1",
+                                2
+                            ],
+                            "labeling": "labeling-1",
+                            "acceptsCrypto": false,
+                            "sellsToStates": [
+                                "sells-to-states-1",
+                                2
+                            ],
+                            "websites": [
+                                {
+                                    "url": "url-1"
+                                },
+                                {
+                                    "url": "url-2"
+                                }
+                            ],
+                            "checkoutCaptures": [
+                                {
+                                    "captureId": "capture-id-1",
+                                    "url": "url-1",
+                                    "capturedAt": "captured-at-1",
+                                    "descriptor": "descriptor-1",
+                                    "showsTotalBeforePayment": false,
+                                    "showsRefundPolicy": false,
+                                    "showsCancellationTerms": false
+                                },
+                                {
+                                    "captureId": "capture-id-2",
+                                    "url": "url-2",
+                                    "capturedAt": "captured-at-2",
+                                    "descriptor": "descriptor-2",
+                                    "showsTotalBeforePayment": true,
+                                    "showsRefundPolicy": true,
+                                    "showsCancellationTerms": true
+                                }
+                            ],
+                            "agreementTerms": [
+                                {
+                                    "agreementValueId": "agreement-value-id-1",
+                                    "field": "field-1",
+                                    "value": "value-1"
+                                },
+                                {
+                                    "agreementValueId": "agreement-value-id-2",
+                                    "field": "field-2",
+                                    "value": "value-2"
+                                }
+                            ],
+                            "processorWindowMetrics": [
+                                {
+                                    "metric": "metric-1",
+                                    "value": 88.5,
+                                    "windowStart": "window-start-1",
+                                    "windowEnd": "window-end-1"
+                                },
+                                {
+                                    "metric": "metric-2",
+                                    "value": 89.5,
+                                    "windowStart": "window-start-2",
+                                    "windowEnd": "window-end-2"
+                                }
+                            ],
+                            "pages": [
+                                {
+                                    "pageId": "page-id-1",
+                                    "locator": "locator-1",
+                                    "sha256": "sha256-1",
+                                    "capturedAt": "captured-at-1",
+                                    "showsRefundPolicy": false,
+                                    "showsTermsOfService": true,
+                                    "disclosesBusinessContact": true
+                                },
+                                {
+                                    "pageId": "page-id-2",
+                                    "locator": "locator-2",
+                                    "sha256": "sha256-2",
+                                    "capturedAt": "captured-at-2",
+                                    "showsRefundPolicy": true,
+                                    "showsTermsOfService": false,
+                                    "disclosesBusinessContact": false
+                                }
+                            ],
+                            "catalogListings": [
+                                {
+                                    "listingId": "listing-id-1",
+                                    "title": "title-1",
+                                    "makesHealthClaim": false,
+                                    "statesResearchUseOnly": true
+                                },
+                                {
+                                    "listingId": "listing-id-2",
+                                    "title": "title-2",
+                                    "makesHealthClaim": true,
+                                    "statesResearchUseOnly": false
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Determination.recordDiligenceDisclosure.minimal",
+            "request": "POST /api/v1/disclosures/record-diligence",
+            "method": "recordDiligenceDisclosure",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1",
+                "jurisdictions": [
+                    "jurisdictions-1",
+                    2
+                ]
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/v1/disclosures/record-diligence",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "entityId": "entity-id-1",
+                        "jurisdictions": [
+                            "jurisdictions-1",
+                            2
+                        ],
+                        "asOf": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Determination.recordDiligenceDisclosure.full",
+            "request": "POST /api/v1/disclosures/record-diligence",
+            "method": "recordDiligenceDisclosure",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1",
+                "jurisdictions": [
+                    "jurisdictions-1",
+                    2
+                ],
+                "asOf": "as-of-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/v1/disclosures/record-diligence",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "entityId": "entity-id-1",
+                        "jurisdictions": [
+                            "jurisdictions-1",
+                            2
+                        ],
+                        "asOf": "as-of-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Determination.listRules.minimal",
+            "request": "GET /stud/frame/resources/{resource}",
+            "method": "listRules",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/stud/frame/resources/rules",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Determination.listRules.full",
+            "request": "GET /stud/frame/resources/{resource}",
+            "method": "listRules",
+            "auth": "bearer",
+            "arguments": {
+                "filterVariant": "filter-variant-1",
+                "page": 14,
+                "perPage": 71,
+                "cursor": "cursor-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/stud/frame/resources/rules",
+                "query": [
+                    [
+                        "filterVariant",
+                        "filter-variant-1"
+                    ],
+                    [
+                        "page",
+                        "14"
+                    ],
+                    [
+                        "per_page",
+                        "71"
+                    ],
+                    [
+                        "cursor",
+                        "cursor-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

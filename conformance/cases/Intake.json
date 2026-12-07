@@ -1,0 +1,441 @@
+{
+    "contract": 1,
+    "domain": "Intake",
+    "cases": [
+        {
+            "id": "Intake.provisionEntity.minimal",
+            "request": "POST /splice/tower/intake/entities",
+            "method": "provisionEntity",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/intake/entities",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "name": null,
+                        "definitionRef": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Intake.provisionEntity.full",
+            "request": "POST /splice/tower/intake/entities",
+            "method": "provisionEntity",
+            "auth": "bearer",
+            "arguments": {
+                "name": "name-1",
+                "definitionRef": "definition-ref-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/intake/entities",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "name": "name-1",
+                        "definitionRef": "definition-ref-1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "Intake.provisionEntity.guest",
+            "request": "POST /splice/tower/intake/entities",
+            "method": "provisionEntity",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/intake/entities",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "name": null,
+                        "definitionRef": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Intake.provisionEntity.anonymous",
+            "request": "POST /splice/tower/intake/entities",
+            "method": "provisionEntity",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/intake/entities",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "name": null,
+                        "definitionRef": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Intake.submitSection.minimal",
+            "request": "POST /api/v1/intake/entities/{entity}/sections/{section}",
+            "method": "submitSection",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1",
+                "section": "section-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/v1/intake/entities/entity-id-1/sections/section-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "fields": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Intake.submitSection.full",
+            "request": "POST /api/v1/intake/entities/{entity}/sections/{section}",
+            "method": "submitSection",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1",
+                "section": "section-1",
+                "fields": {
+                    "fields": "fields-1"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/v1/intake/entities/entity-id-1/sections/section-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "fields": {
+                            "fields": "fields-1"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Intake.guestSubmitSection.minimal",
+            "request": "POST /api/v1/intake/entities/{entity}/sections/{section}",
+            "method": "guestSubmitSection",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1",
+                "section": "section-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/v1/intake/entities/entity-id-1/sections/section-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "fields": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Intake.guestSubmitSection.full",
+            "request": "POST /api/v1/intake/entities/{entity}/sections/{section}",
+            "method": "guestSubmitSection",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1",
+                "section": "section-1",
+                "fields": {
+                    "fields": "fields-1"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/api/v1/intake/entities/entity-id-1/sections/section-1",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "fields": {
+                            "fields": "fields-1"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Intake.completeness.minimal",
+            "request": "GET /splice/tower/intake/entities/{entity}/completeness",
+            "method": "completeness",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/intake/entities/entity-id-1/completeness",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Intake.runs.minimal",
+            "request": "GET /splice/tower/intake/entities/{entity}/runs",
+            "method": "runs",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/splice/tower/intake/entities/entity-id-1/runs",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Intake.reassess.minimal",
+            "request": "POST /splice/tower/intake/entities/{entity}/reassess",
+            "method": "reassess",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/intake/entities/entity-id-1/reassess",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Intake.issueSectionLink.minimal",
+            "request": "POST /splice/tower/intake/entities/{entity}/guest-tokens",
+            "method": "issueSectionLink",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/intake/entities/entity-id-1/guest-tokens",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "section": null,
+                        "label": null,
+                        "expiresAt": null,
+                        "params": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Intake.issueSectionLink.full",
+            "request": "POST /splice/tower/intake/entities/{entity}/guest-tokens",
+            "method": "issueSectionLink",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1",
+                "section": "section-1",
+                "label": "label-1",
+                "expiresAt": "expires-at-1",
+                "params": {
+                    "params": "params-1"
+                }
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/intake/entities/entity-id-1/guest-tokens",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "section": "section-1",
+                        "label": "label-1",
+                        "expiresAt": "expires-at-1",
+                        "params": {
+                            "params": "params-1"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "Intake.sectionForm.minimal",
+            "request": "GET /api/v1/intake/entities/{entity}/sections/{section}/form",
+            "method": "sectionForm",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1",
+                "section": "section-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/intake/entities/entity-id-1/sections/section-1/form",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Intake.guestSectionForm.minimal",
+            "request": "GET /api/v1/intake/entities/{entity}/sections/{section}/form",
+            "method": "guestSectionForm",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1",
+                "section": "section-1"
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/api/v1/intake/entities/entity-id-1/sections/section-1/form",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Intake.redefine.minimal",
+            "request": "POST /splice/tower/intake/entities/{entity}/definition",
+            "method": "redefine",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/intake/entities/entity-id-1/definition",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "definitionRef": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "Intake.redefine.full",
+            "request": "POST /splice/tower/intake/entities/{entity}/definition",
+            "method": "redefine",
+            "auth": "bearer",
+            "arguments": {
+                "entityId": "entity-id-1",
+                "definitionRef": "definition-ref-1"
+            },
+            "expect": {
+                "method": "POST",
+                "path": "/splice/tower/intake/entities/entity-id-1/definition",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token",
+                    "content-type": "application/json"
+                },
+                "body": {
+                    "kind": "json",
+                    "json": {
+                        "definitionRef": "definition-ref-1"
+                    }
+                }
+            }
+        }
+    ],
+    "uncased": []
+}

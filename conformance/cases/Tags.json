@@ -1,0 +1,121 @@
+{
+    "contract": 1,
+    "domain": "Tags",
+    "cases": [
+        {
+            "id": "Tags.listTag.minimal",
+            "request": "GET /beam/taxonomy/tags",
+            "method": "listTag",
+            "auth": "bearer",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/beam/taxonomy/tags",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Tags.listTag.full",
+            "request": "GET /beam/taxonomy/tags",
+            "method": "listTag",
+            "auth": "bearer",
+            "arguments": {
+                "sort": "sort-1",
+                "page": 14,
+                "perPage": 71,
+                "filterVariant": "filter-variant-1",
+                "cursor": "cursor-1",
+                "filter": {
+                    "id": "id-1",
+                    "keywords": "keywords-1"
+                }
+            },
+            "expect": {
+                "method": "GET",
+                "path": "/beam/taxonomy/tags",
+                "query": [
+                    [
+                        "sort",
+                        "sort-1"
+                    ],
+                    [
+                        "page",
+                        "14"
+                    ],
+                    [
+                        "perPage",
+                        "71"
+                    ],
+                    [
+                        "filterVariant",
+                        "filter-variant-1"
+                    ],
+                    [
+                        "cursor",
+                        "cursor-1"
+                    ],
+                    [
+                        "filter[id]",
+                        "id-1"
+                    ],
+                    [
+                        "filter[keywords]",
+                        "keywords-1"
+                    ]
+                ],
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer corpus-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Tags.listTag.guest",
+            "request": "GET /beam/taxonomy/tags",
+            "method": "listTag",
+            "auth": "guest",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/beam/taxonomy/tags",
+                "query": [],
+                "headers": {
+                    "accept": "application/json",
+                    "x-guest-token": "corpus-guest-token"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        },
+        {
+            "id": "Tags.listTag.anonymous",
+            "request": "GET /beam/taxonomy/tags",
+            "method": "listTag",
+            "auth": "none",
+            "arguments": {},
+            "expect": {
+                "method": "GET",
+                "path": "/beam/taxonomy/tags",
+                "query": [],
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "kind": "none"
+                }
+            }
+        }
+    ],
+    "uncased": []
+}
