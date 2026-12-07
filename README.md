@@ -149,7 +149,10 @@ many cases each domain replayed.
 
 `examples/live_proof.rs` is the one program here that uses a network. It signs in, creates a
 thread, reads it back as a typed list and as a single record, deletes it, and checks that a call
-without a token and a call for the deleted thread are both refused:
+without a token and a call for the deleted thread are both refused. Then it creates a composition
+and reads an augmentation run for it, which a tenant with no Arranger bound is refused: that 422 is
+the one refusal the API declares, and the program checks that it arrives as `Error::Refusal` holding
+the declared record:
 
 ```bash
 SPLICEWIRE_BASE_URL=http://acme.example.localhost:8000 \
@@ -158,10 +161,13 @@ SPLICEWIRE_PASSWORD=... \
 cargo run --example live_proof
 ```
 
-`SPLICEWIRE_BASE_URL` is the host of the tenant the account belongs to. Point it at a fresh install
-or a worktree host, never at a site that holds real data, because it signs in and it creates and
-deletes one thread. It prints one line for each step. It exits with 1 at the first step that does
-not hold and with 2 when a variable is missing. It never prints the token or a response body.
+`SPLICEWIRE_BASE_URL` is the host of the tenant the account belongs to. The account has to be an
+admin of that tenant, and the tenant must have no Arranger bound, which is how a fresh install
+starts. Point it at a fresh install or a worktree host, never at a site that holds real data,
+because it signs in, it creates and deletes one thread, and it creates one composition that stays:
+the client has no method that deletes a composition. It prints one line for each step. It exits
+with 1 at the first step that does not hold and with 2 when a variable is missing. It never prints
+the token or a response body.
 
 ## Requirements
 

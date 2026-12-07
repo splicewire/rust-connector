@@ -2,7 +2,8 @@
 //!
 //! The tests in `tests/` never use a network. This program does: it is the proof that the generated methods and the
 //! runtime work against a real server. Run it against a fresh install or a worktree host, never a site that holds
-//! real data, because it signs in and it creates and deletes one thread.
+//! real data, because it signs in, it creates and deletes one thread, and it creates one composition that stays:
+//! the client has no method that deletes a composition.
 //!
 //! ```text
 //! SPLICEWIRE_BASE_URL=http://acme.example.localhost:8000 \
@@ -11,9 +12,13 @@
 //! cargo run --example live_proof
 //! ```
 //!
-//! `SPLICEWIRE_BASE_URL` is the host of the tenant the account belongs to. The program prints one line for each
-//! step. It exits with 1 at the first step that does not hold and with 2 when a variable is missing. The token it
-//! is given stays in memory: it is never printed, and neither is a response body.
+//! `SPLICEWIRE_BASE_URL` is the host of the tenant the account belongs to. The account has to be an admin of that
+//! tenant, and the tenant must have no Arranger bound, which is how a fresh install starts: the last step reads an
+//! augmentation run and expects the refusal the API declares for a tenant without one.
+//!
+//! The program prints one line for each step. It exits with 1 at the first step that does not hold and with 2 when
+//! a variable is missing. The token it is given stays in memory: it is never printed, and neither is a response
+//! body.
 
 use std::collections::BTreeMap;
 use std::env;
@@ -22,11 +27,19 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{Value, json};
 use splicewire_connector::api::auth::CreateLoginInput;
+use splicewire_connector::api::compositions::{
+    AugmentationCompositionInput, CreateCompositionInput,
+};
+use splicewire_connector::api::enums::AugmentationErrorCode1dbbf543 as RefusalCode;
 use splicewire_connector::api::thread::{CreateThreadInput, ListThreadInput};
+use splicewire_connector::api::types::AugmentationErrorDataCfe0392f as AugmentationRefusal;
 use splicewire_connector::{Client, Error, Response};
 
 /// A well-formed id that no thread has.
 const UNKNOWN_ID: &str = "00000000-0000-4000-8000-000000000000";
+
+/// A well-formed brief digest that no augmentation run has.
+const UNKNOWN_DIGEST: &str = "0000000000000000000000000000000000000000000000000000000000000000";
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
@@ -222,6 +235,68 @@ async fn run(settings: &Settings) -> Result<(), String> {
         "refused   GET    /splice/tower/threads/{id} -> Error::Api, status 404, code record_not_found"
     );
 
+    // Write: create a composition, the record the last step needs. No method deletes one, so it stays.
+    let title = format!("live proof {}", seconds());
+    let composition = client
+        .compositions()
+        .create(CreateCompositionInput {
+            payload: Some(json!({"title": title})),
+        })
+        .await
+        .map_err(|error| failed("create a composition", &error))?;
+
+    if composition.title.as_deref() != Some(title.as_str()) {
+        return Err(format!(
+            "create a composition: sent the title {title:?}, got back {:?}",
+            composition.title
+        ));
+    }
+
+    let id = composition.id;
+    println!("write     POST   /splice/tower/compositions -> composition {id}, titled as sent");
+
+    // The one refusal the API declares. A tenant with no Arranger bound cannot read an augmentation run, and the
+    // 422 it gets arrives as the record the operation declares, not as an API error.
+    let outcome = client
+        .compositions()
+        .augmentation(
+            &id,
+            AugmentationCompositionInput {
+                brief_digest: Some(UNKNOWN_DIGEST.to_owned()),
+                binding_revision: None,
+            },
+        )
+        .await;
+
+    let error = match outcome {
+        Ok(_) => {
+            return Err(
+                "read an augmentation run: the call succeeded, so this tenant has an Arranger bound and \
+                 this server cannot show the declared refusal"
+                    .to_owned(),
+            );
+        }
+        Err(error) => error,
+    };
+
+    let Some(refusal) = error.refusal::<AugmentationRefusal>() else {
+        return Err(failed("read an augmentation run", &error));
+    };
+
+    let status = error.response().map(|response| response.status);
+
+    if status != Some(422) || refusal.code != RefusalCode::BindingAbsent {
+        return Err(format!(
+            "read an augmentation run: expected status 422 and the code binding_absent, got {status:?} and {:?}",
+            refusal.code
+        ));
+    }
+
+    println!(
+        "refused   GET    {path} -> Error::Refusal, status 422, code binding_absent",
+        path = format_args!("/splice/tower/compositions/{id}/augmentation")
+    );
+
     Ok(())
 }
 
@@ -256,8 +331,9 @@ fn expect_status(step: &str, response: &Response, status: u16) -> Result<(), Str
     }
 }
 
-/// What went wrong in a step: the error, and the message and code the API gave when it answered with them. The
-/// body itself is never printed, because a sign-in response holds a token.
+/// What went wrong in a step: the error, and the message and code the API gave when it answered with them, under
+/// `message` and `meta.code`, or under `code` for a declared refusal. The body itself is never printed, because a
+/// sign-in response holds a token.
 fn failed(step: &str, error: &Error) -> String {
     let body = error.response().and_then(|response| response.value().ok());
     let said = |pointer: &str| {
@@ -268,7 +344,12 @@ fn failed(step: &str, error: &Error) -> String {
             .unwrap_or_default()
     };
 
-    format!("{step}: {error}{}{}", said("/message"), said("/meta/code"))
+    format!(
+        "{step}: {error}{}{}{}",
+        said("/message"),
+        said("/meta/code"),
+        said("/code")
+    )
 }
 
 /// Seconds since 1970, to tell one run's thread from another's.
