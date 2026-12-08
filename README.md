@@ -23,11 +23,8 @@ contract.
 
 ## Install
 
-The crate is not on crates.io yet. Until it is, name this repository in `Cargo.toml`:
-
-```toml
-[dependencies]
-splicewire-connector = { git = "https://github.com/splicewire/rust-connector" }
+```sh
+cargo add splicewire-connector
 ```
 
 A release is the version in `Cargo.toml`, with a tag `vX.Y.Z` on the same commit. The client sends
