@@ -214,11 +214,13 @@ impl ClientBuilder {
 }
 
 /// The base URL without its trailing `/`, once it is known to be an absolute `http` or `https` URL with nothing after
-/// the path. No error here repeats the URL, which may hold what the caller should not have put in it.
+/// the path. No error here repeats the URL, which may hold what the caller should not have put in it, and none
+/// repeats the URL parser's own words: what a parser says of an input it refused is the parser's to choose.
 fn base_url(given: &str) -> Result<String, Error> {
     let trimmed = given.trim().trim_end_matches('/');
-    let parsed = reqwest::Url::parse(trimmed)
-        .map_err(|error| Error::config(format!("the base URL is not a URL: {error}")))?;
+    let Ok(parsed) = reqwest::Url::parse(trimmed) else {
+        return Err(Error::config("the base URL is not a URL"));
+    };
 
     if !matches!(parsed.scheme(), "http" | "https") || parsed.host_str().is_none() {
         return Err(Error::config("the base URL is not an http or https URL"));

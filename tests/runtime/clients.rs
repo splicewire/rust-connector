@@ -165,6 +165,38 @@ fn a_base_url_that_is_refused_is_not_repeated() {
     }
 }
 
+/// Each of these is refused by the URL parser itself, for a different reason of its own: a port that is not a
+/// number, an address in brackets that is not IPv6, a host that is no domain name, no host, a host that ends in a
+/// number and is not IPv4, no scheme, and a host no scheme allows. The error says the same of all of them.
+#[test]
+fn a_base_url_that_does_not_parse_is_told_in_the_runtimes_words() {
+    for given in [
+        "https://api.example.test:made-up-secret",
+        "https://[made-up-secret]",
+        "https://made-up secret.example.test",
+        "https://user:made-up-secret@",
+        "https://made-up-secret.example.test.1.2.3.4.5",
+        "made-up-secret",
+        "//made-up-secret.example.test",
+        "other://made-up secret",
+    ] {
+        let error = Client::builder(given)
+            .build()
+            .expect_err("the URL parser refuses it");
+
+        assert_eq!(
+            error.to_string(),
+            "the client is set up wrongly: the base URL is not a URL",
+            "{given:?}"
+        );
+        assert_eq!(
+            format!("{error:?}"),
+            r#"Config("the base URL is not a URL")"#,
+            "{given:?}"
+        );
+    }
+}
+
 #[test]
 fn a_base_url_with_a_query_or_a_fragment_is_refused() {
     for given in [

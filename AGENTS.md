@@ -70,7 +70,9 @@ A third rule of that section is about what an error prints, and `tests/runtime/`
     prints `Refused { status, .. }`.
   - **Configuration.** `Debug` is `Config(message)`. A message about the caller's own argument may
     quote it (`to_json` gives the JSON writer's reason, `part_values` the value, `send` the path),
-    and none repeats a token or a base URL.
+    and none repeats a token or a base URL. A base URL the URL parser refuses is
+    `the base URL is not a URL`, whatever the parser's reason:
+    `a_base_url_that_does_not_parse_is_told_in_the_runtimes_words`.
 
   `a_transport_error_says_nothing_its_cause_says`, the loopback tests of a timeout and of a
   refused connection, `an_api_error_prints_its_status_and_nothing_of_the_response`,
