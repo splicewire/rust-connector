@@ -41,9 +41,10 @@ jobs:
           RUSTDOCFLAGS: -D warnings
 
   client-minimum:
-    # 1.85.0 is the rust-version Cargo.toml names. It builds, tests and documents the crate.
-    # clippy and rustfmt run on the pinned toolchain above only: src/api/mod.rs allows a lint
-    # (clippy::doc_overindented_list_items) that 1.85's clippy does not know.
+    # 1.85.0 is the rust-version Cargo.toml names. It builds, checks the format of, tests and
+    # documents the crate. clippy runs on the pinned toolchain above only: src/api/mod.rs allows
+    # a lint (clippy::doc_overindented_list_items) that 1.85's clippy does not know, and the
+    # client contract holds generated code to the pinned toolchain's clippy.
     name: client (Rust 1.85.0, the minimum)
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -53,9 +54,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: rustup toolchain install 1.85.0 --profile minimal --no-self-update
+      - run: rustup toolchain install 1.85.0 --profile minimal --component rustfmt --no-self-update
       - run: rustc --version && cargo --version
       - run: cargo build --locked
+      - run: cargo fmt --check
       - run: cargo test --locked
       - run: cargo doc --locked --no-deps
         env:

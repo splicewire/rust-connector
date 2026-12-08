@@ -169,6 +169,9 @@ cargo test
 RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
 ```
 
+On Rust 1.85, the minimum `Cargo.toml` names, four of the five pass and CI runs those four. `cargo clippy` is
+held to the pinned toolchain only: the generated `src/api/mod.rs` allows a lint that 1.85's clippy does not know.
+
 The tests use no network. Most send through a `Recorder`. The ones in `tests/runtime/loopback.rs`
 send the default transport's bytes to a listener on `127.0.0.1` and read them back. `cargo test`
 also compiles every example in this file, and builds `examples/live_proof.rs` without running it.
