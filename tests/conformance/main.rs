@@ -7,6 +7,8 @@
 //!
 //! `table.rs` is generated: it says how each method is called with a case's arguments. `replay.rs` and this file are
 //! written by hand.
+//!
+//! This binary holds one test for each domain and nothing else. A test of the replay itself goes in `tests/harness/`.
 
 mod replay;
 mod table;

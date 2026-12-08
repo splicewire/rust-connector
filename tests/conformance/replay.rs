@@ -6,12 +6,14 @@
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use serde::Deserialize;
 use serde::de::DeserializeOwned;
-use serde_json::{Map, Number, Value};
+use serde::{Deserialize, Deserializer};
+use serde_json::value::RawValue;
+use serde_json::{Map, Value};
 use splicewire_connector::runtime::{self, Body, Client, Recorder, Request};
 
 /// The version of the contract the corpus is written for.
@@ -355,19 +357,64 @@ impl Expect {
     }
 }
 
-/// A body as the corpus writes it.
+/// A body as the corpus writes it. A JSON body keeps every number as it was written.
 #[derive(Deserialize)]
-#[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
-enum Expected {
+#[serde(try_from = "Recorded")]
+pub enum Expected {
     None,
-    Json { json: Value },
-    Multipart { parts: Vec<Piece> },
+    Json(Json),
+    Multipart(Vec<Piece>),
+}
+
+/// A body as a file of the corpus holds it: its kind, and what that kind names and nothing else.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Recorded {
+    kind: Kind,
+    #[serde(default, deserialize_with = "as_written")]
+    json: Option<Box<RawValue>>,
+    #[serde(default)]
+    parts: Option<Vec<Piece>>,
+}
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Kind {
+    None,
+    Json,
+    Multipart,
+}
+
+/// The JSON of a body, as text. Read as an `Option` it would take a body that is `null` for no body at all.
+fn as_written<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<Box<RawValue>>, D::Error> {
+    Box::<RawValue>::deserialize(deserializer).map(Some)
+}
+
+impl TryFrom<Recorded> for Expected {
+    type Error = String;
+
+    fn try_from(recorded: Recorded) -> Result<Self, String> {
+        match (recorded.kind, recorded.json, recorded.parts) {
+            (Kind::None, None, None) => Ok(Self::None),
+            (Kind::Json, Some(json), None) => Json::read(json.get()).map(Self::Json),
+            (Kind::Multipart, None, Some(parts)) => Ok(Self::Multipart(parts)),
+            (Kind::None, ..) => Err("a body of the kind `none` holds nothing else".to_owned()),
+            (Kind::Json, ..) => {
+                Err("a body of the kind `json` holds `json` and nothing else".to_owned())
+            }
+            (Kind::Multipart, ..) => {
+                Err("a body of the kind `multipart` holds `parts` and nothing else".to_owned())
+            }
+        }
+    }
 }
 
 /// One part of a multipart body. A part with a file name is the file.
 #[derive(Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
-struct Piece {
+pub struct Piece {
     name: String,
     #[serde(default)]
     filename: Option<String>,
@@ -378,9 +425,12 @@ impl Expected {
     fn of(body: &Body) -> Self {
         match body {
             Body::None => Self::None,
-            Body::Json(json) => Self::Json { json: json.clone() },
-            Body::Multipart(parts) => Self::Multipart {
-                parts: parts
+            // The text is the one `Request::body_bytes` sends, so a sent number is read as it goes on the wire.
+            Body::Json(json) => Self::Json(
+                Json::read(&json.to_string()).expect("a JSON body the client wrote reads as JSON"),
+            ),
+            Body::Multipart(parts) => Self::Multipart(
+                parts
                     .iter()
                     .map(|part| Piece {
                         name: part.name.clone(),
@@ -388,63 +438,194 @@ impl Expected {
                         content: String::from_utf8_lossy(&part.content).into_owned(),
                     })
                     .collect(),
-            },
+            ),
         }
     }
 
-    /// Whether a sent body is this one: JSON by decoded value, the parts of a multipart body in order.
-    fn is(&self, sent: &Body) -> bool {
+    /// Whether a sent body is this one: JSON by value, the parts of a multipart body in order.
+    pub fn is(&self, sent: &Body) -> bool {
         match (self, Self::of(sent)) {
             (Self::None, Self::None) => true,
-            (Self::Json { json: theirs }, Self::Json { json: ours }) => same(&ours, theirs),
-            (Self::Multipart { parts: theirs }, Self::Multipart { parts: ours }) => ours == *theirs,
+            (Self::Json(theirs), Self::Json(ours)) => ours == *theirs,
+            (Self::Multipart(theirs), Self::Multipart(ours)) => ours == *theirs,
             _ => false,
         }
     }
 }
 
-impl std::fmt::Display for Expected {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for Expected {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::None => f.write_str("none"),
-            Self::Json { json } => write!(f, "json {json}"),
-            Self::Multipart { parts } => write!(f, "multipart {parts:?}"),
+            Self::Json(json) => write!(f, "json {json}"),
+            Self::Multipart(parts) => write!(f, "multipart {parts:?}"),
         }
     }
 }
 
-/// Whether two decoded JSON values are the same: numbers by value, the members of an object in any order.
-fn same(ours: &Value, theirs: &Value) -> bool {
-    match (ours, theirs) {
-        (Value::Number(ours), Value::Number(theirs)) => same_number(ours, theirs),
-        (Value::Array(ours), Value::Array(theirs)) => {
-            ours.len() == theirs.len()
-                && ours
-                    .iter()
-                    .zip(theirs)
-                    .all(|(ours, theirs)| same(ours, theirs))
+/// A JSON value with every number as it was written. Two are equal when they are the same value: numbers by value
+/// and exactly, the members of an object in any order, and an empty object is not an empty list.
+///
+/// `serde_json::Value` cannot be what is compared. It has rounded a number that has a fraction or an exponent to the
+/// nearest `f64` by the time it can be asked, so `85.0000000000000001` has become `85`.
+#[derive(Debug, PartialEq)]
+pub enum Json {
+    Null,
+    Bool(bool),
+    Number(Decimal),
+    String(String),
+    Array(Vec<Json>),
+    /// The members by name, so their order is no part of the value.
+    Object(BTreeMap<String, Json>),
+}
+
+impl Json {
+    /// Reads one JSON value. `serde_json` reads all of it but the numbers: it hands each value of an object or a
+    /// list back as its text, and the text of a number is read by [`Decimal`].
+    pub fn read(text: &str) -> Result<Self, String> {
+        let text = text.trim_matches([' ', '\t', '\n', '\r']);
+
+        match text.bytes().next() {
+            Some(b'{') => serde_json::from_str::<BTreeMap<String, Box<RawValue>>>(text)
+                .map_err(|error| error.to_string())?
+                .into_iter()
+                .map(|(name, member)| Ok((name, Self::read(member.get())?)))
+                .collect::<Result<_, String>>()
+                .map(Self::Object),
+            Some(b'[') => serde_json::from_str::<Vec<Box<RawValue>>>(text)
+                .map_err(|error| error.to_string())?
+                .iter()
+                .map(|item| Self::read(item.get()))
+                .collect::<Result<_, String>>()
+                .map(Self::Array),
+            Some(b'-' | b'0'..=b'9') => Decimal::read(text).map(Self::Number),
+            _ => match serde_json::from_str(text).map_err(|error| error.to_string())? {
+                Value::Null => Ok(Self::Null),
+                Value::Bool(value) => Ok(Self::Bool(value)),
+                Value::String(value) => Ok(Self::String(value)),
+                other => Err(format!("{other} was read as no string, boolean or null")),
+            },
         }
-        (Value::Object(ours), Value::Object(theirs)) => {
-            ours.len() == theirs.len()
-                && ours
-                    .iter()
-                    .all(|(name, ours)| theirs.get(name).is_some_and(|theirs| same(ours, theirs)))
-        }
-        _ => ours == theirs,
     }
 }
 
-/// `2` and `2.0` are one number. Whole numbers are compared whole, so none is rounded on the way.
-fn same_number(ours: &Number, theirs: &Number) -> bool {
-    if let (Some(ours), Some(theirs)) = (ours.as_i64(), theirs.as_i64()) {
-        return ours == theirs;
-    }
+impl fmt::Display for Json {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Null => f.write_str("null"),
+            Self::Bool(value) => write!(f, "{value}"),
+            Self::Number(number) => f.write_str(&number.written),
+            Self::String(value) => write!(f, "{}", Value::from(value.as_str())),
+            Self::Array(items) => {
+                f.write_str("[")?;
 
-    if let (Some(ours), Some(theirs)) = (ours.as_u64(), theirs.as_u64()) {
-        return ours == theirs;
-    }
+                for (index, item) in items.iter().enumerate() {
+                    write!(f, "{}{item}", if index == 0 { "" } else { "," })?;
+                }
 
-    ours.as_f64() == theirs.as_f64()
+                f.write_str("]")
+            }
+            Self::Object(members) => {
+                f.write_str("{")?;
+
+                for (index, (name, member)) in members.iter().enumerate() {
+                    let name = Value::from(name.as_str());
+
+                    write!(f, "{}{name}:{member}", if index == 0 { "" } else { "," })?;
+                }
+
+                f.write_str("}")
+            }
+        }
+    }
+}
+
+/// A JSON number as the decimal it was written as. Two are equal when they are the same number, exactly: `2`, `2.0`
+/// and `2e0` are one number, `-0` is `0`, and `9007199254740993` is not `9007199254740992.0`. No number is rounded to
+/// compare it.
+///
+/// It is held as its digits and the power of ten of the last one, and never written out in full, so a number takes
+/// no more room than its text whatever its exponent. An exponent an `i64` cannot hold is refused.
+#[derive(Debug)]
+pub struct Decimal {
+    /// The number as it was written, which is how a difference shows it.
+    written: String,
+    negative: bool,
+    /// The digits with no zero at either end. Zero has none.
+    digits: String,
+    /// The power of ten the last of the digits counts. Zero has zero.
+    exponent: i64,
+}
+
+impl PartialEq for Decimal {
+    fn eq(&self, other: &Self) -> bool {
+        self.negative == other.negative
+            && self.digits == other.digits
+            && self.exponent == other.exponent
+    }
+}
+
+impl Decimal {
+    /// Reads a number by the grammar of JSON: an optional `-`, a whole part with no leading zero, an optional
+    /// fraction and an optional exponent.
+    fn read(written: &str) -> Result<Self, String> {
+        let malformed = || format!("{written} is not a JSON number");
+        let digits =
+            |text: &str| !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit());
+
+        let unsigned = written.strip_prefix('-').unwrap_or(written);
+        let (mantissa, power) = match unsigned.split_once(['e', 'E']) {
+            Some((mantissa, power)) => (mantissa, Some(power)),
+            None => (unsigned, None),
+        };
+        let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+
+        if !digits(whole) || (whole.len() > 1 && whole.starts_with('0')) {
+            return Err(malformed());
+        }
+
+        if mantissa.contains('.') && !digits(fraction) {
+            return Err(malformed());
+        }
+
+        let unheld = || format!("the exponent of {written} is more than can be compared");
+        let power = match power {
+            None => 0,
+            Some(power) if digits(power.strip_prefix(['+', '-']).unwrap_or(power)) => {
+                power.parse::<i64>().map_err(|_| unheld())?
+            }
+            Some(_) => return Err(malformed()),
+        };
+
+        let every = format!("{whole}{fraction}");
+        let ending = every.trim_end_matches('0');
+        let significant = ending.trim_start_matches('0');
+
+        if significant.is_empty() {
+            return Ok(Self {
+                written: written.to_owned(),
+                negative: false,
+                digits: String::new(),
+                exponent: 0,
+            });
+        }
+
+        // The last digit kept counts ten to the exponent, less one for each digit of the fraction, and one more
+        // for each zero dropped from the end.
+        let exponent = i64::try_from(fraction.len())
+            .ok()
+            .and_then(|fraction| power.checked_sub(fraction))
+            .zip(i64::try_from(every.len() - ending.len()).ok())
+            .and_then(|(power, dropped)| power.checked_add(dropped))
+            .ok_or_else(unheld)?;
+
+        Ok(Self {
+            written: written.to_owned(),
+            negative: written.starts_with('-'),
+            digits: significant.to_owned(),
+            exponent,
+        })
+    }
 }
 
 /// A header as it is compared: `content-type` by its media type alone, every other by its whole value.

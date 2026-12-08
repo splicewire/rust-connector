@@ -11,6 +11,7 @@ rules, and a rule changes in the contract first.
 |---|---|
 | `src/runtime/`, `src/lib.rs`, `tests/runtime/`, `Cargo.toml` | Written by hand. Edit here. |
 | `tests/conformance/main.rs`, `tests/conformance/replay.rs` | Written by hand. Edit here. |
+| `tests/harness/` | Written by hand. Edit here. |
 | `examples/` | Written by hand. Edit here. |
 | `laravel/` | Written by hand, a crate of its own. See "The Laravel Rust package". |
 | `src/api/`, `tests/conformance/table.rs`, `MANIFEST.json` | Generated. Never edit by hand. |
@@ -115,6 +116,21 @@ generated code or the runtime sends something else than the PHP client: fix the 
 runtime. Never change a case, and never loosen `replay.rs`, to make one pass. What is compared, and
 what counts as the same, is the table in section 9 of the contract; `replay.rs` implements that
 table and nothing else, so a change to the comparison is a change to the contract first.
+
+A JSON body is compared from its text. Numbers are compared by value and exactly, and none is
+rounded to compare it: `2`, `2.0` and `2e0` are one number, and `9007199254740993` is not
+`9007199254740992.0`. `serde_json::Value` has rounded a number with a fraction or an exponent to
+an `f64` by the time it can be asked, so `replay.rs` reads the recorded body and the sent one
+with each number as it was written (`Json`) and compares the decimals (`Decimal`). The
+`raw_value` feature of `serde_json` hands it that text. It is a feature of the dev-dependency: it
+adds a type and changes nothing in how the runtime reads JSON. Never turn on
+`arbitrary_precision`, which would change how the runtime under test reads numbers.
+
+`tests/harness/` tests the replay itself, with text of its own (`cargo test --test harness`). A
+test of the replay goes there and never in `tests/conformance/`: that binary holds one test for
+each domain and nothing else, and `splicewire/laravel-beam` counts its tests against the files
+of the corpus. Nothing in `replay.rs` is there for a test alone, so every item the harness calls
+is one the replay calls.
 
 ## The Laravel Rust package
 

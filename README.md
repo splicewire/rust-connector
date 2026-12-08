@@ -175,7 +175,9 @@ also compiles every example in this file, and builds `examples/live_proof.rs` wi
 
 `cargo test --test conformance` runs the wire replay alone: one test for each domain, each failing
 with the cases whose request is not the one the PHP client sent. Add `-- --show-output` to see how
-many cases each domain replayed.
+many cases each domain replayed. `cargo test --test harness` tests the replay itself: that it
+compares the numbers of two JSON bodies exactly, so `2` and `2.0` are one number and
+`9007199254740993` is not `9007199254740992.0`.
 
 None of these commands builds or tests `laravel/`, which is a workspace of its own. After a change
 there, or to the client's builder, its transport or its request and response, run the same five in
@@ -208,7 +210,8 @@ the token or a response body.
 ## Requirements
 
 Rust 1.85 or later, the floor `reqwest` 0.13 declares. The direct dependencies are `reqwest`,
-`serde` and `serde_json`; `tokio` is declared for the tests only. The default transport needs a
-Tokio runtime, because `reqwest` does.
+`serde` and `serde_json`. `tokio` is declared for the tests only, and so is the `raw_value`
+feature of `serde_json`, which the wire replay reads a number's text with. The default transport
+needs a Tokio runtime, because `reqwest` does.
 
 `laravel/` is the one part with needs of its own: Rust 1.99 and `laravel-rust` 0.2.0.
