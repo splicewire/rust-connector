@@ -472,5 +472,5 @@ impl Request {
 /// An unset value written as JSON text, as a value.
 fn unset(default: &str) -> Result<Value, Error> {
     serde_json::from_str(default)
-        .map_err(|error| Error::config(format!("the unset value {default} is not JSON: {error}")))
+        .map_err(|_| Error::config(format!("the unset value {default} is not JSON")))
 }

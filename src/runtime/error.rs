@@ -61,6 +61,17 @@ impl Incomplete {
 ///
 /// A response outside 200 to 299 is always an error: [`Error::Refusal`] when the operation declares a refusal the
 /// response matches, [`Error::Api`] otherwise.
+///
+/// # What an error prints
+///
+/// An error's text is written by the runtime alone and is safe to log. That holds for `{:?}` as much as for `{}`,
+/// because `unwrap` and `expect` print the first. Neither holds a token, a response body or a value from one, a
+/// base URL that was refused or a part of one, or the words of a transport's or a decoder's own error. The response
+/// is what [`response`](Error::response) returns, and a transport's cause is what
+/// [`source`](std::error::Error::source) returns: printing either is the caller's choice.
+///
+/// A configuration error is about the caller's own argument, before anything is sent. It never repeats a token or a
+/// base URL. It may name a path, and it may quote an argument that cannot be sent as it is.
 #[non_exhaustive]
 pub enum Error {
     /// The client or the call was set up wrongly. Nothing was sent.
@@ -74,10 +85,14 @@ pub enum Error {
     /// The API answered with a refusal the operation declares.
     Refusal(Refused),
     /// The API answered inside 200 to 299 with a body that is not the method's return type.
+    ///
+    /// It has no [`source`](std::error::Error::source): a decoder's error quotes the value it stopped at, and an
+    /// error reporter that prints the causes would print it.
     Decode {
         /// The response that could not be read.
         response: Response,
-        /// What was wrong with it.
+        /// Where it could not be read, and as which type: `the body is not JSON`, or
+        /// `data[3] does not decode as <the Rust type>`. Never the decoder's words, and never a value of the body.
         message: String,
     },
 }
@@ -119,12 +134,18 @@ impl fmt::Debug for Error {
                 Some(incomplete) => f.debug_tuple("Transport").field(&incomplete).finish(),
                 None => f.write_str("Transport(..)"),
             },
-            Self::Api(response) => f.debug_tuple("Api").field(response).finish(),
-            Self::Refusal(refused) => f.debug_tuple("Refusal").field(refused).finish(),
+            Self::Api(response) => f
+                .debug_struct("Api")
+                .field("status", &response.status)
+                .finish(),
+            Self::Refusal(refused) => f
+                .debug_struct("Refusal")
+                .field("status", &refused.status)
+                .finish_non_exhaustive(),
             Self::Decode { response, message } => f
                 .debug_struct("Decode")
+                .field("status", &response.status)
                 .field("message", message)
-                .field("response", response)
                 .finish(),
         }
     }
@@ -158,7 +179,8 @@ impl std::error::Error for Error {
     }
 }
 
-/// A declared refusal the API answered with: its status, the response, and the decoded component.
+/// A declared refusal the API answered with: its status, the response, and the decoded component. Printed with
+/// `{:?}` it shows the status and nothing of the response.
 pub struct Refused {
     /// The response's status.
     pub status: u16,
@@ -178,7 +200,6 @@ impl fmt::Debug for Refused {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Refused")
             .field("status", &self.status)
-            .field("response", &self.response)
             .finish_non_exhaustive()
     }
 }

@@ -73,6 +73,59 @@ async fn a_response_outside_200_to_299_is_an_api_error_with_the_response() {
     assert_eq!(error.to_string(), "the API answered 404");
 }
 
+/// What an error prints: as a caller logs it, and as `unwrap` and `expect` print it.
+fn printed(error: &Error) -> String {
+    format!("{error}\n{error:?}\n{error:#?}")
+}
+
+#[tokio::test]
+async fn an_api_error_prints_its_status_and_nothing_of_the_response() {
+    let response = Response::new(
+        500,
+        vec![("set-cookie".to_owned(), "session=made-up-secret".to_owned())],
+        r#"{"message":"made-up-secret"}"#,
+    );
+
+    let error = error_for(Request::new(Method::Get, "/api/v1/tags"), response.clone()).await;
+
+    assert_eq!(error.to_string(), "the API answered 500");
+    assert_eq!(format!("{error:?}"), "Api { status: 500 }");
+    assert!(!printed(&error).contains("made-up-secret"), "{error:#?}");
+    assert!(error.source().is_none());
+
+    // The response is still the caller's to read, and to print when they choose to.
+    assert_eq!(error.response(), Some(&response));
+    assert!(format!("{:?}", error.response()).contains("made-up-secret"));
+}
+
+#[tokio::test]
+async fn a_refusal_prints_its_status_and_nothing_of_the_response() {
+    let response = Response::with_json(402, &json!({"code": "made-up-secret", "limit": 3}));
+
+    let error = error_for(guarded(), response.clone()).await;
+
+    assert_eq!(error.to_string(), "the request was refused (402)");
+    assert_eq!(format!("{error:?}"), "Refusal { status: 402, .. }");
+    assert!(!printed(&error).contains("made-up-secret"), "{error:#?}");
+    assert!(error.source().is_none());
+
+    let Error::Refusal(refused) = &error else {
+        panic!("expected a refusal, got {error:?}");
+    };
+
+    assert_eq!(format!("{refused:?}"), "Refused { status: 402, .. }");
+    assert!(!format!("{refused:#?}").contains("made-up-secret"));
+
+    // The response and the decoded refusal are still the caller's to read.
+    assert_eq!(refused.response, response);
+    assert_eq!(
+        error
+            .refusal::<PlanLimit>()
+            .map(|limit| limit.code.as_str()),
+        Some("made-up-secret")
+    );
+}
+
 #[tokio::test]
 async fn a_redirect_or_a_server_error_is_an_api_error_too() {
     for status in [301, 304, 500, 503] {

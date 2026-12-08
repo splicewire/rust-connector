@@ -1,11 +1,22 @@
 //! A response, and the ways a method reads its return value out of one.
 
 use std::borrow::Cow;
+use std::fmt;
 
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
 
 use super::error::Error;
+
+/// What a decode error says of a body that is not JSON. The decoder's own words are left out, here and wherever a
+/// body is decoded: they quote the value the decoder stopped at, and a decode error's text never holds a value of
+/// the response.
+const NOT_JSON: &str = "the body is not JSON";
+
+/// What a decode error says of a value that is JSON and is not a `T`: where the value is, and the type.
+fn mismatch<T>(place: impl fmt::Display) -> String {
+    format!("{place} does not decode as {}", std::any::type_name::<T>())
+}
 
 /// A response as it arrived: status, headers and body bytes. A method with no typed return gives the caller this.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -66,10 +77,11 @@ impl Response {
 
     /// The whole body decoded as `T`.
     pub fn decode<T: DeserializeOwned>(self) -> Result<T, Error> {
-        match self.value().and_then(T::deserialize) {
-            Ok(decoded) => Ok(decoded),
-            Err(error) => Err(self.undecodable(error.to_string())),
-        }
+        let Ok(body) = self.value() else {
+            return Err(self.undecodable(NOT_JSON));
+        };
+
+        T::deserialize(body).map_err(|_| self.undecodable(mismatch::<T>("the body")))
     }
 
     /// The record under the `data` envelope. A missing or null `data` is read as an empty object, as it is in the PHP
@@ -81,7 +93,7 @@ impl Response {
             Err(message) => return Err(self.undecodable(message)),
         };
 
-        T::deserialize(data).map_err(|error| self.undecodable(format!("data: {error}")))
+        T::deserialize(data).map_err(|_| self.undecodable(mismatch::<T>("data")))
     }
 
     /// The list of records under the `data` envelope. A missing or null `data` is an empty list, as it is in the PHP
@@ -99,7 +111,9 @@ impl Response {
         for (index, item) in items.into_iter().enumerate() {
             match T::deserialize(item) {
                 Ok(record) => records.push(record),
-                Err(error) => return Err(self.undecodable(format!("data[{index}]: {error}"))),
+                Err(_) => {
+                    return Err(self.undecodable(mismatch::<T>(format_args!("data[{index}]"))));
+                }
             }
         }
 
@@ -129,7 +143,7 @@ impl Response {
                 value,
                 place: None,
             }),
-            Err(error) => Err(self.undecodable(error.to_string())),
+            Err(_) => Err(self.undecodable(NOT_JSON)),
         }
     }
 
@@ -141,7 +155,7 @@ impl Response {
                 value: at(body, path),
                 place: Some(path.to_owned()),
             }),
-            Err(error) => Err(self.undecodable(error.to_string())),
+            Err(_) => Err(self.undecodable(NOT_JSON)),
         }
     }
 
@@ -160,8 +174,8 @@ impl Response {
     }
 
     /// The `data` member of the body: null when the body is not an object or has none.
-    fn envelope(&self) -> Result<Value, String> {
-        let mut body = self.value().map_err(|error| error.to_string())?;
+    fn envelope(&self) -> Result<Value, &'static str> {
+        let mut body = self.value().map_err(|_| NOT_JSON)?;
 
         Ok(body.get_mut("data").map(Value::take).unwrap_or(Value::Null))
     }

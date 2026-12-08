@@ -196,9 +196,7 @@ impl ClientBuilder {
                     .timeout(self.timeout.unwrap_or(DEFAULT_TIMEOUT))
                     .redirect(reqwest::redirect::Policy::none())
                     .build()
-                    .map_err(|error| {
-                        Error::config(format!("the HTTP client could not be built: {error}"))
-                    })?;
+                    .map_err(unbuilt)?;
 
                 Arc::new(Reqwest {
                     client,
@@ -241,6 +239,12 @@ fn base_url(given: &str) -> Result<String, Error> {
     Ok(trimmed.to_owned())
 }
 
+/// The error for an HTTP client `reqwest` did not build. Why is `reqwest`'s to say, and an error's text is the
+/// runtime's alone, so its words are left out.
+fn unbuilt(_: reqwest::Error) -> Error {
+    Error::config("the HTTP client could not be built")
+}
+
 /// A token that can be sent as a header value: not blank, and on one line.
 fn usable(kind: &str, token: String) -> Result<String, Error> {
     if token.trim().is_empty() {
@@ -256,4 +260,24 @@ fn usable(kind: &str, token: String) -> Result<String, Error> {
     }
 
     Ok(token)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::unbuilt;
+
+    /// No setting of this crate's builder makes `reqwest` refuse to build, so the refusal is made here: a user agent
+    /// that cannot be a header value.
+    #[test]
+    fn a_client_reqwest_did_not_build_is_told_in_the_runtimes_words() {
+        let refused = reqwest::Client::builder()
+            .user_agent("made-up-secret\n")
+            .build()
+            .expect_err("reqwest builds no client whose user agent holds a line break");
+
+        assert_eq!(
+            unbuilt(refused).to_string(),
+            "the client is set up wrongly: the HTTP client could not be built"
+        );
+    }
 }

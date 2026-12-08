@@ -49,13 +49,33 @@ Two rules of the contract (section 7) are about what the client sends, and each 
 
 A third rule of that section is about what an error prints, and `tests/runtime/` holds it too:
 
-- **A transport error's text is the runtime's alone.** `Display` is `the request did not complete`,
-  followed by `: it timed out` or `: the connection was not made` when a `reqwest` error among the
-  causes says so, and by nothing otherwise. `Debug` is `Transport(TimedOut)`,
-  `Transport(NotConnected)` or `Transport(..)`. Neither repeats a word of the cause, which
-  `source()` still returns. `Incomplete` in `error.rs` is the closed list; a new word is a change
-  to the contract. `a_transport_error_says_nothing_its_cause_says` holds the text, and the
-  loopback tests hold the two words.
+- **An error's text is the runtime's alone and is safe to log**, in `Debug` as in `Display`,
+  because `unwrap` and `expect` print `Debug`. It never holds a token, a response body or a value
+  from one, a refused base URL or a part of one, or the words of a transport's or a decoder's own
+  error. So no message is built from another library's error (`{error}` of a `serde_json`,
+  `reqwest` or `url` error), `Error` and `Refused` implement `Debug` by hand, and a decode error
+  has no `source()`. `Response` keeps its derived `Debug`: a response a caller prints is the
+  caller's choice.
+  - **Transport.** `Display` is `the request did not complete`, followed by `: it timed out` or
+    `: the connection was not made` when a `reqwest` error among the causes says so, and by
+    nothing otherwise. `Debug` is `Transport(TimedOut)`, `Transport(NotConnected)` or
+    `Transport(..)`. `source()` still returns the cause. `Incomplete` in `error.rs` is the closed
+    list; a new word is a change to the contract.
+  - **Decode.** The message is a place and the Rust type, never the decoder's words:
+    `the body is not JSON`, `the body does not decode as <type>`, `data does not decode as <type>`,
+    `data[3] does not decode as <type>`, beside the runtime's own `data is not a list` and
+    `the response requires a non-empty string at <place>`. `Debug` is
+    `Decode { status, message }`.
+  - **API and refusal.** `Debug` is `Api { status }` and `Refusal { status, .. }`, and `Refused`
+    prints `Refused { status, .. }`.
+  - **Configuration.** `Debug` is `Config(message)`. A message about the caller's own argument may
+    quote it (`to_json` gives the JSON writer's reason, `part_values` the value, `send` the path),
+    and none repeats a token or a base URL.
+
+  `a_transport_error_says_nothing_its_cause_says`, the loopback tests of a timeout and of a
+  refused connection, `an_api_error_prints_its_status_and_nothing_of_the_response`,
+  `a_refusal_prints_its_status_and_nothing_of_the_response` and
+  `a_decode_error_says_where_and_as_what_and_nothing_of_the_body` hold it.
 
 ## Prove a change
 
@@ -71,7 +91,8 @@ RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
 
 Tests never use the network. Send through `Recorder`, or through a listener on `127.0.0.1` as
 `tests/runtime/loopback.rs` does. Each rule of the contract has a test named for the rule; a new
-rule gets one.
+rule gets one. One test is in `src/runtime/client.rs`, because what it holds is private: the text
+of the error for a client `reqwest` did not build.
 
 `examples/live_proof.rs` is the one program that uses a network, and it is run by hand, never by
 a test: the README says how. Run it only against a fresh install or a worktree host, because it

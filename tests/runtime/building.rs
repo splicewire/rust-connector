@@ -176,18 +176,13 @@ fn an_unset_value_that_is_not_json_is_a_configuration_error() {
     let mut request = Request::new(Method::Post, "/api/v1/things");
     let message = config_error(request.member_or_json("rows", &rows, "[nope"));
 
-    assert!(
-        message.starts_with("the unset value [nope is not JSON"),
-        "{message}"
-    );
+    // The value is the generated code's own text. What the JSON reader says of it is left out.
+    assert_eq!(message, "the unset value [nope is not JSON");
     assert_eq!(request.body(), &Body::None);
 
     let message = config_error(request.payload_or_json(&rows, "[nope"));
 
-    assert!(
-        message.starts_with("the unset value [nope is not JSON"),
-        "{message}"
-    );
+    assert_eq!(message, "the unset value [nope is not JSON");
 }
 
 #[tokio::test]

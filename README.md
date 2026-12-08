@@ -90,11 +90,16 @@ fn guest(guest_token: &str) -> Result<Client, Error> {
   did not complete. `Error::Decode` holds the response when its body could not be read as the type
   a method returns. `Error::Config` says what is wrong with a client or an argument before
   anything is sent.
-- **A transport error's text is the client's own.** It reads `the request did not complete`,
-  followed by `: it timed out` or `: the connection was not made` when `reqwest` says so. It never
-  repeats the cause's words, which can name the URL, and `{:?}` prints no more:
-  `Transport(TimedOut)`, `Transport(NotConnected)` or `Transport(..)`. The cause is what
-  `source()` returns.
+- **An error's text is safe to log.** The client writes all of it, for `{}` and for `{:?}` alike,
+  so `unwrap` and `expect` print no more than a log line does. It never holds a token, a response
+  body or a value from one, a base URL that was refused, or the words of another library's error.
+  An API error and a refusal print the status: `the API answered 500` and `Api { status: 500 }`.
+  A decode error says where the body could not be read and as which type, such as
+  `data[3] does not decode as <the Rust type>` or `the body is not JSON`. A transport error reads
+  `the request did not complete`, followed by `: it timed out` or `: the connection was not made`
+  when `reqwest` says so. The response is what `error.response()` returns, and a transport
+  error's cause is what `source()` returns: printing either is your choice. A configuration error
+  is about your own argument and may quote it, but never a token or a base URL.
 - **Timeouts.** A request may take 180 seconds, with 10 seconds to connect. Change the first with
   `.timeout(duration)`; a limit of nothing is refused. Dropping the future cancels the request.
 - **Your own HTTP client.** `.reqwest(client)` sends through a `reqwest::Client` you built.
