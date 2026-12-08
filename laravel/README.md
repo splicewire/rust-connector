@@ -11,6 +11,15 @@ application a service provider that builds the client from the environment.
 
 It is a crate of its own so that the client's crate depends on nothing of Laravel's.
 
+## Install
+
+```sh
+cargo add splicewire-connector splicewire-connector-laravel
+```
+
+This crate's version is its own, not the client's. Its release tag is
+`splicewire-connector-laravel-vX.Y.Z`.
+
 ## Use
 
 Add the provider to the application, and take the client in a handler:
