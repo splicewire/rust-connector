@@ -219,7 +219,7 @@ pub struct NotationRunData {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MusicKeyCffb8aa3 {
+pub struct MusicKey89aceb95 {
     /// Note name: "C", "G", "Eb", "F#".
     #[serde(rename = "tonic")]
     pub tonic: String,
@@ -230,7 +230,7 @@ pub struct MusicKeyCffb8aa3 {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MelodyNote5a0f8e92 {
+pub struct MelodyNote0fe95cab {
     /// Absolute MIDI pitch 0–127 (middle C = 60).
     #[serde(rename = "pitch")]
     pub pitch: i64,
@@ -243,7 +243,7 @@ pub struct MelodyNote5a0f8e92 {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct ChordChangeA781c134 {
+pub struct ChordChange8bf9fa4c {
     /// The chord symbol, as authored: "Bb", "Dm7", "C/E".
     #[serde(rename = "symbol")]
     pub symbol: String,
@@ -253,7 +253,7 @@ pub struct ChordChangeA781c134 {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MusicSectionCa0253ee {
+pub struct MusicSection9ad5990b {
     /// INTRO | VERSE | CHORUS | BRIDGE | OUTRO | INSTRUMENTAL — drives density/velocity.
     #[serde(rename = "tag")]
     pub tag: String,
@@ -267,7 +267,7 @@ pub struct MusicSectionCa0253ee {
     /// Optional real melodic line (beat-relative). Omit → Arranger derives one (MelodyWriter).
     #[serde(rename = "melody")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub melody: Option<Vec<MelodyNote5a0f8e92>>,
+    pub melody: Option<Vec<MelodyNote0fe95cab>>,
     /// Optional. Overrides the song tempo from this section onward.
     #[serde(rename = "tempo")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -279,16 +279,16 @@ pub struct MusicSectionCa0253ee {
     /// Optional sub-bar harmony: each chord with its start in beats from the section start, in increasing order. chords\[i\] must equal the change sounding at bar i downbeat. Omit → one chord per bar.
     #[serde(rename = "changes")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub changes: Option<Vec<ChordChangeA781c134>>,
+    pub changes: Option<Vec<ChordChange8bf9fa4c>>,
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Schema366ee3851f69c8373904fedf0a52543b2bfd2e82c26f5446dd2a4f28699ba6c4917bd65c {
+pub struct Schema2e14068b9286503d0c6cbfa16fc2814d35bb3e108f9d3f6b0733e4a88fd05ea6Ca3b4498 {
     #[serde(rename = "key")]
-    pub key: MusicKeyCffb8aa3,
+    pub key: MusicKey89aceb95,
     /// Ordered musical form; each section is N bars = N chords.
     #[serde(rename = "sections")]
-    pub sections: Vec<MusicSectionCa0253ee>,
+    pub sections: Vec<MusicSection9ad5990b>,
     /// Default quarter-note tempo. The Arranger no longer infers from occasion. A section may override.
     #[serde(rename = "tempo")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -327,7 +327,7 @@ pub struct AugmentationMixData {
 pub struct AugmentationBriefData {
     /// The music to realise (music/intent v2), inline.
     #[serde(rename = "intent")]
-    pub intent: Schema366ee3851f69c8373904fedf0a52543b2bfd2e82c26f5446dd2a4f28699ba6c4917bd65c,
+    pub intent: Schema2e14068b9286503d0c6cbfa16fc2814d35bb3e108f9d3f6b0733e4a88fd05ea6Ca3b4498,
     /// Passes the loop may run, 1 to 3.
     #[serde(rename = "max_iterations")]
     pub max_iterations: i64,
