@@ -153,9 +153,10 @@ on it, and no command run here builds it.
 - **The pin is `laravel-rust = "=0.2.0"`.** Laravel Rust is a beta. Moving the pin is a change the
   crate's tests prove. The version is named in `laravel/Cargo.toml` and in `laravel/README.md`:
   change the two together.
-- **The client is a path dependency** (`path = ".."`), so the package is always built with the
-  client beside it. It becomes a version when this crate has a published one. That is publishing,
-  and it is not done from here.
+- **The client is named by version and by path** (`version = "0.1.0", path = ".."`). Here the
+  package is built with the client beside it; the published crate requires that version from
+  crates.io. Raise the version when the package needs a newer client. A release of this crate is
+  cut with the ecosystem's `pnpm release:client`, never by hand.
 - **The transport keeps three rules of the client the runtime builds** where Laravel's client
   would do otherwise: no redirect is followed, each call sends one request, and the limit is the
   package's setting in place of Laravel's 30 seconds. Each has a test, and

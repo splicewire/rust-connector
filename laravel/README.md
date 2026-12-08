@@ -154,5 +154,5 @@ Rust 1.99 or later, Laravel Rust's floor, and `laravel-rust` 0.2.0 exactly, the 
 `Cargo.toml` names. Laravel Rust is a beta that says its API may change before 1.0, so another
 version is proved by running the tests here against it.
 
-`Cargo.toml` reaches the client by its path, the directory above, because the client's crate has
-no published version yet.
+`Cargo.toml` names the client by version and by path. A build in this repository uses the
+directory above; the published crate uses that version from crates.io.
