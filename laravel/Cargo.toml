@@ -1,0 +1,21 @@
+[package]
+name = "splicewire-connector-laravel"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Splicewire's API client inside a Laravel Rust application"
+publish = false
+
+[lib]
+name = "splicewire_connector_laravel"
+path = "src/lib.rs"
+
+[dependencies]
+laravel-rust = { version = "=0.2.0", default-features = false }
+splicewire-connector = { path = ".." }
+
+[dev-dependencies]
+serde_json = "1"
+
+# This crate is its own workspace: the client's crate one directory up never builds it, and never depends on Laravel.
+[workspace]

@@ -12,6 +12,7 @@ rules, and a rule changes in the contract first.
 | `src/runtime/`, `src/lib.rs`, `tests/runtime/`, `Cargo.toml` | Written by hand. Edit here. |
 | `tests/conformance/main.rs`, `tests/conformance/replay.rs` | Written by hand. Edit here. |
 | `examples/` | Written by hand. Edit here. |
+| `laravel/` | Written by hand, a crate of its own. See "The Laravel Rust package". |
 | `src/api/`, `tests/conformance/table.rs`, `MANIFEST.json` | Generated. Never edit by hand. |
 | `conformance/cases/` | Recorded from the PHP client. Never edit by hand. |
 
@@ -69,6 +70,56 @@ generated code or the runtime sends something else than the PHP client: fix the 
 runtime. Never change a case, and never loosen `replay.rs`, to make one pass. What is compared, and
 what counts as the same, is the table in section 9 of the contract; `replay.rs` implements that
 table and nothing else, so a change to the comparison is a change to the contract first.
+
+## The Laravel Rust package
+
+`laravel/` gives the client a transport that sends through Laravel Rust's HTTP client, so that
+`laravel::http::client::fake()` answers the client's requests in a test, and a service provider
+that builds the client from the environment. It is a crate of its own
+(`splicewire-connector-laravel`, Rust 1.99, with an empty `[workspace]` table and its own
+`Cargo.lock`) so that this crate keeps its floor and its three dependencies. Nothing here depends
+on it, and no command run here builds it.
+
+- **The pin is `laravel-rust = "=0.2.0"`.** Laravel Rust is a beta. Moving the pin is a change the
+  crate's tests prove. The version is named in `laravel/Cargo.toml` and in `laravel/README.md`:
+  change the two together.
+- **The client is a path dependency** (`path = ".."`), so the package is always built with the
+  client beside it. It becomes a version when this crate has a published one. That is publishing,
+  and it is not done from here.
+- **The transport keeps three rules of the client the runtime builds** where Laravel's client
+  would do otherwise: no redirect is followed, each call sends one request, and the limit is the
+  package's setting in place of Laravel's 30 seconds. Each has a test. It holds a Laravel HTTP
+  client of its own to keep them, so the application's fakes answer it and the hooks of the
+  application's default client do not run for it.
+- **`Error` gains no variant for Laravel.** Laravel's error is the boxed cause of
+  `Error::Transport`, and a caller downcasts it.
+- **Its tests name services** of the API committed here (`tags`, `thread`, `fragments`,
+  `compositions`), as `examples/live_proof.rs` does. When a regenerated `src/api/` renames or
+  drops one they call, change the tests and the examples of `laravel/README.md`, which the
+  doctests compile.
+- **Its tests reach no network.** A request goes to Laravel's fake or to a listener on
+  `127.0.0.1`. The host names are made up and end in `.test`. No test may really send to one: on
+  a machine that runs Herd a `.test` name is the local web server. The tests set every
+  `SPLICEWIRE_*` variable themselves. The listener tests assume no proxy variable is set
+  (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`), because `reqwest` reads them.
+- **`laravel/target` is its build directory**, ignored by `.gitignore`, and separate from
+  `target`.
+
+Prove a change there, or a change to what it uses from this crate (`Client::builder`, `Transport`,
+`TransportFuture`, `Request`, `Response::new`, `Error::config`, `runtime::DEFAULT_TIMEOUT`), on
+Rust 1.99 or later:
+
+```bash
+cd laravel
+cargo build
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
+cargo test
+RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+```
+
+The proof in `splicewire/laravel-beam` (`composer polyglot:rust-client`) copies `laravel/` with
+the rest of this directory and does not build it.
 
 ## Vendored family-package conventions
 

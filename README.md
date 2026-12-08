@@ -129,6 +129,14 @@ async fn lists_tags() {
 }
 ```
 
+## In a Laravel Rust application
+
+`laravel/` is a crate of its own, `splicewire-connector-laravel`. It gives the client a transport
+that sends through Laravel's HTTP client, which is what lets an application's tests answer the
+client's requests with Laravel's HTTP fake, and a service provider that builds the client from the
+environment. A client on its own `reqwest` client is one that fake does not see.
+`laravel/README.md` says how to use it and what it keeps of the rules above.
+
 ## Prove a change
 
 All five must pass:
@@ -148,6 +156,10 @@ also compiles every example in this file, and builds `examples/live_proof.rs` wi
 `cargo test --test conformance` runs the wire replay alone: one test for each domain, each failing
 with the cases whose request is not the one the PHP client sent. Add `-- --show-output` to see how
 many cases each domain replayed.
+
+None of these commands builds or tests `laravel/`, which is a workspace of its own. After a change
+there, or to the client's builder, its transport or its request and response, run the same five in
+`laravel/` on Rust 1.99 or later.
 
 ## Prove it against a server
 
@@ -178,3 +190,5 @@ the token or a response body.
 Rust 1.85 or later, the floor `reqwest` 0.13 declares. The direct dependencies are `reqwest`,
 `serde` and `serde_json`; `tokio` is declared for the tests only. The default transport needs a
 Tokio runtime, because `reqwest` does.
+
+`laravel/` is the one part with needs of its own: Rust 1.99 and `laravel-rust` 0.2.0.
