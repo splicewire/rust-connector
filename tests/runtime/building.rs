@@ -207,6 +207,62 @@ async fn a_collapsed_body_is_its_one_argument() {
     assert_eq!(json_body(&sent(request).await), &json!({"k": true}));
 }
 
+/// Section 10 of the contract lists this as a difference from the PHP client's bytes. PHP holds a record, a map and
+/// an untyped object as an array and writes an empty one as `[]`. Here a value that is given is written as what it
+/// is, so each of the three is `{}` when it holds nothing. An argument left unset is another thing: it sends its
+/// unset value, which is `[]` in all three clients. The wire corpus keeps its values from being empty, so this test
+/// is what holds the difference.
+#[tokio::test]
+async fn a_given_record_map_or_object_that_holds_nothing_is_an_empty_object() {
+    #[derive(Default, serde::Serialize)]
+    struct Record {
+        #[serde(skip_serializing_if = "Option::is_none")]
+        title: Option<String>,
+    }
+
+    let map: Option<BTreeMap<String, String>> = Some(BTreeMap::new());
+    let object: Option<Value> = Some(json!({}));
+    let list: Option<Vec<String>> = Some(Vec::new());
+    let unset_map: Option<BTreeMap<String, String>> = None;
+    let unset_list: Option<Vec<String>> = None;
+
+    let mut request = Request::new(Method::Post, "/api/v1/things");
+    request.member("record", &Record::default()).unwrap();
+    request.member_or_json("map", &map, "[]").unwrap();
+    request.member_or_json("object", &object, "[]").unwrap();
+    request.member_or_json("list", &list, "[]").unwrap();
+    request
+        .member_or_json("unsetMap", &unset_map, "[]")
+        .unwrap();
+    request
+        .member_or_json("unsetList", &unset_list, "[]")
+        .unwrap();
+
+    let written = sent(request).await.body_bytes();
+
+    assert_eq!(
+        String::from_utf8_lossy(&written),
+        r#"{"list":[],"map":{},"object":{},"record":{},"unsetList":[],"unsetMap":[]}"#
+    );
+
+    let mut request = Request::new(Method::Put, "/api/v1/things/t1/settings");
+    request
+        .payload_or_json(&Some(Record::default()), "[]")
+        .unwrap();
+
+    assert_eq!(sent(request).await.body_bytes(), b"{}");
+
+    let mut request = Request::new(Method::Put, "/api/v1/things/t1/settings");
+    request.payload_or_json(&map, "[]").unwrap();
+
+    assert_eq!(sent(request).await.body_bytes(), b"{}");
+
+    let mut request = Request::new(Method::Put, "/api/v1/things/t1/settings");
+    request.payload_or_json(&object, "[]").unwrap();
+
+    assert_eq!(sent(request).await.body_bytes(), b"{}");
+}
+
 #[tokio::test]
 async fn a_multipart_body_is_built_a_part_at_a_time() {
     let title = Some("Demo take".to_owned());
