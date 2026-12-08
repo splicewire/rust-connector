@@ -329,6 +329,9 @@ async fn a_faked_failed_connection_is_a_transport_error(app: Application) {
         matches!(laravel_error(&error), client::Error::Connection(_)),
         "{error:?}"
     );
+    // The fake's failure holds no `reqwest` error, so the client says that the request did not complete and no more.
+    assert_eq!(error.to_string(), "the request did not complete");
+    assert_eq!(format!("{error:?}"), "Transport(..)");
     assert_eq!(error.status(), None);
     assert!(!everything_said(&error).contains(TOKEN));
     http.assert_sent_count(1);
@@ -666,6 +669,43 @@ async fn a_request_that_outlives_its_limit_fails() {
 
     let error = outcome.expect_err("the limit passed");
     assert!(laravel_error(&error).is_timeout(), "{error:?}");
+    // Laravel keeps this limit with a timer of its own, so no `reqwest` error says that the time ran out, and the
+    // client says only that the request did not complete. Laravel's error, the cause, says why and where.
+    assert_eq!(error.to_string(), "the request did not complete");
+    assert_eq!(format!("{error:?}"), "Transport(..)");
+    assert!(everything_said(&error).contains(&server.base_url));
+    assert!(!format!("{error} {error:?}").contains(&server.base_url));
+}
+
+#[laravel::test(app = create)]
+async fn a_connection_that_is_not_made_is_read_from_under_laravels_error() {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("a loopback port is free");
+    let address = listener.local_addr().expect("the listener has an address");
+    drop(listener);
+
+    let splicewire = splicewire_connector_laravel::client(&settings(&format!("http://{address}")))
+        .expect("a client");
+
+    let error = splicewire
+        .tags()
+        .list_tag(a_tag_search())
+        .await
+        .expect_err("nothing listens there");
+
+    // Laravel's error holds `reqwest`'s as its cause, and the client reads from that what went wrong. It repeats
+    // neither error's words, which name the address the request went to.
+    assert!(
+        matches!(laravel_error(&error), client::Error::Connection(_)),
+        "{error:?}"
+    );
+    assert_eq!(
+        error.to_string(),
+        "the request did not complete: the connection was not made"
+    );
+    assert_eq!(format!("{error:?}"), "Transport(NotConnected)");
+    assert!(everything_said(&error).contains(&address.to_string()));
+    assert!(!format!("{error} {error:?}").contains(&address.to_string()));
+    assert!(!everything_said(&error).contains(TOKEN));
     assert_eq!(error.status(), None);
     assert!(!everything_said(&error).contains(TOKEN));
 }
@@ -685,9 +725,12 @@ async fn outside_an_application_the_transport_answers_with_an_error() {
         .expect_err("no application");
 
     assert!(matches!(error, Error::Transport(_)), "{error:?}");
+    // Why is the cause's to say: the error's own text is the same for every request that did not complete.
+    assert_eq!(error.to_string(), "the request did not complete");
     assert!(
         everything_said(&error).contains("inside the application"),
-        "{error:?}"
+        "{}",
+        everything_said(&error)
     );
     assert!(!everything_said(&error).contains(TOKEN));
 }

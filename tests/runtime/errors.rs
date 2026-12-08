@@ -191,12 +191,32 @@ async fn a_request_that_did_not_complete_is_a_transport_error_with_its_cause() {
         error.source().map(ToString::to_string).as_deref(),
         Some("connection reset by peer")
     );
-    assert_eq!(
-        error.to_string(),
-        "the request did not complete: connection reset by peer"
-    );
+    assert_eq!(error.to_string(), "the request did not complete");
     assert_eq!(error.status(), None);
     assert!(error.response().is_none());
+}
+
+#[tokio::test]
+async fn a_transport_error_says_nothing_its_cause_says() {
+    let cause = "no route to https://api.example.test/?key=made-up-secret";
+    let (client, recorder) = recorded();
+    recorder.fail(cause);
+
+    let error = client
+        .send(guarded())
+        .await
+        .expect_err("the transport failed");
+
+    // The text is the runtime's alone, as a caller logs it and as `unwrap` and `expect` print it.
+    assert_eq!(error.to_string(), "the request did not complete");
+    assert_eq!(format!("{error:?}"), "Transport(..)");
+    assert_eq!(format!("{error:#?}"), "Transport(..)");
+
+    // The cause is still there for a caller who asks for it.
+    assert_eq!(
+        error.source().map(ToString::to_string).as_deref(),
+        Some(cause)
+    );
 }
 
 #[tokio::test]

@@ -11,6 +11,52 @@ use super::response::Response;
 /// Why a transport could not complete a request.
 pub type TransportError = Box<dyn std::error::Error + Send + Sync + 'static>;
 
+/// What the runtime can tell of a request that did not complete. The list is closed: the text of a transport error
+/// names one of these or nothing, and never repeats the words of its cause.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Incomplete {
+    /// The time limit ran out, while connecting or after.
+    TimedOut,
+    /// No connection to the server was made.
+    NotConnected,
+}
+
+impl Incomplete {
+    /// How many causes deep to look for the HTTP library's error. A chain of causes can be made to go round.
+    const DEPTH: usize = 16;
+
+    /// What `reqwest` says of the cause, or of a cause under it: another transport, Laravel's among them, hands on
+    /// `reqwest`'s error as the cause of its own. A cause that holds no `reqwest` error tells the runtime nothing.
+    fn of(cause: &TransportError) -> Option<Self> {
+        let mut link: Option<&(dyn std::error::Error + 'static)> = Some(cause.as_ref());
+
+        for _ in 0..Self::DEPTH {
+            let error = link?;
+
+            if let Some(error) = error.downcast_ref::<reqwest::Error>() {
+                if error.is_timeout() {
+                    return Some(Self::TimedOut);
+                }
+
+                if error.is_connect() {
+                    return Some(Self::NotConnected);
+                }
+            }
+
+            link = error.source();
+        }
+
+        None
+    }
+
+    fn text(self) -> &'static str {
+        match self {
+            Self::TimedOut => "it timed out",
+            Self::NotConnected => "the connection was not made",
+        }
+    }
+}
+
 /// What a method returns when it does not return its value.
 ///
 /// A response outside 200 to 299 is always an error: [`Error::Refusal`] when the operation declares a refusal the
@@ -19,7 +65,9 @@ pub type TransportError = Box<dyn std::error::Error + Send + Sync + 'static>;
 pub enum Error {
     /// The client or the call was set up wrongly. Nothing was sent.
     Config(String),
-    /// The request did not complete. Holds the cause.
+    /// The request did not complete. Holds the cause, which [`source`](std::error::Error::source) returns. This
+    /// error's own text never repeats the cause's: it says that the request timed out or that no connection was made
+    /// when `reqwest` says so, and nothing more.
     Transport(TransportError),
     /// The API answered outside 200 to 299 and no declared refusal matched.
     Api(Response),
@@ -67,7 +115,10 @@ impl fmt::Debug for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Config(message) => f.debug_tuple("Config").field(message).finish(),
-            Self::Transport(cause) => f.debug_tuple("Transport").field(cause).finish(),
+            Self::Transport(cause) => match Incomplete::of(cause) {
+                Some(incomplete) => f.debug_tuple("Transport").field(&incomplete).finish(),
+                None => f.write_str("Transport(..)"),
+            },
             Self::Api(response) => f.debug_tuple("Api").field(response).finish(),
             Self::Refusal(refused) => f.debug_tuple("Refusal").field(refused).finish(),
             Self::Decode { response, message } => f
@@ -83,7 +134,14 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Config(message) => write!(f, "the client is set up wrongly: {message}"),
-            Self::Transport(cause) => write!(f, "the request did not complete: {cause}"),
+            Self::Transport(cause) => {
+                f.write_str("the request did not complete")?;
+
+                match Incomplete::of(cause) {
+                    Some(incomplete) => write!(f, ": {}", incomplete.text()),
+                    None => Ok(()),
+                }
+            }
             Self::Api(response) => write!(f, "the API answered {}", response.status),
             Self::Refusal(refused) => write!(f, "the request was refused ({})", refused.status),
             Self::Decode { message, .. } => write!(f, "the response could not be read: {message}"),

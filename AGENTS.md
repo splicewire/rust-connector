@@ -47,6 +47,16 @@ Two rules of the contract (section 7) are about what the client sends, and each 
   counts the requests, and `a_request_the_server_read_and_did_not_answer_is_not_written_again`
   holds what the contract says of `reqwest` on a connection that has already carried a request.
 
+A third rule of that section is about what an error prints, and `tests/runtime/` holds it too:
+
+- **A transport error's text is the runtime's alone.** `Display` is `the request did not complete`,
+  followed by `: it timed out` or `: the connection was not made` when a `reqwest` error among the
+  causes says so, and by nothing otherwise. `Debug` is `Transport(TimedOut)`,
+  `Transport(NotConnected)` or `Transport(..)`. Neither repeats a word of the cause, which
+  `source()` still returns. `Incomplete` in `error.rs` is the closed list; a new word is a change
+  to the contract. `a_transport_error_says_nothing_its_cause_says` holds the text, and the
+  loopback tests hold the two words.
+
 ## Prove a change
 
 All five must pass before a commit:
@@ -107,7 +117,10 @@ on it, and no command run here builds it.
   not run for it. The request carries the client's `user-agent`, so that is sent in place of
   Laravel's.
 - **`Error` gains no variant for Laravel.** Laravel's error is the boxed cause of
-  `Error::Transport`, and a caller downcasts it.
+  `Error::Transport`, and a caller downcasts it. The error's own text repeats none of Laravel's.
+  It says that the connection was not made when the `reqwest` error under Laravel's says so. A
+  limit Laravel keeps with its own timer has no `reqwest` error under it, so the text stays
+  `the request did not complete` and `is_timeout()` on Laravel's error is how a caller tells.
 - **Its tests name services** of the API committed here (`tags`, `thread`, `fragments`,
   `compositions`), as `examples/live_proof.rs` does. When a regenerated `src/api/` renames or
   drops one they call, change the tests and the examples of `laravel/README.md`, which the

@@ -100,6 +100,12 @@ declares is still `Error::Refusal`. A faked failed connection, and a request the
 because nothing answers it, are `Error::Transport` with Laravel's error as the cause:
 `cause.downcast_ref::<laravel::http::client::Error>()` reads it.
 
+The transport error's own text never repeats Laravel's, which names the URL. It reads
+`the request did not complete`, with `: the connection was not made` after it when the `reqwest`
+error under Laravel's says so. A request that outlives its limit gets the first words and no more,
+because Laravel keeps that limit with a timer of its own: `is_timeout()` on Laravel's error tells
+you.
+
 The fake holds a request's body as the bytes the client sent. For an upload that is the whole
 multipart body, read with `body()`: `files()` lists only what Laravel's own `attach` added, so it
 is empty.

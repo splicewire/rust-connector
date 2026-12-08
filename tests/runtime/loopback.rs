@@ -1,6 +1,7 @@
 //! The default transport, checked against a listener on `127.0.0.1`: the bytes it writes are the request's, and the
 //! response it returns is the bytes it read. Nothing here leaves the machine.
 
+use std::error::Error as _;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
@@ -8,7 +9,9 @@ use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use serde_json::json;
-use splicewire_connector::{Client, Error, File, Method, Part, Request};
+use splicewire_connector::{
+    Client, Error, File, Method, Part, Request, Transport, TransportError, TransportFuture,
+};
 
 /// What the listener does once it has read the request.
 enum Reply {
@@ -291,6 +294,11 @@ async fn a_request_that_outlives_its_timeout_is_a_transport_error() {
         .unwrap_err();
 
     assert!(matches!(error, Error::Transport(_)), "{error:?}");
+    assert_eq!(
+        error.to_string(),
+        "the request did not complete: it timed out"
+    );
+    assert_eq!(format!("{error:?}"), "Transport(TimedOut)");
 
     drop(release);
     let received = server.join().expect("the listener finished");
@@ -313,6 +321,74 @@ async fn a_host_that_refuses_the_connection_is_a_transport_error() {
         .unwrap_err();
 
     assert!(matches!(error, Error::Transport(_)), "{error:?}");
+    assert_eq!(
+        error.to_string(),
+        "the request did not complete: the connection was not made"
+    );
+    assert_eq!(format!("{error:?}"), "Transport(NotConnected)");
+
+    // `reqwest` names the URL in its own error. The cause holds that, and the error's text does not.
+    let cause = error.source().expect("a transport error has its cause");
+
+    assert!(cause.to_string().contains(&address.to_string()), "{cause}");
+    assert!(!format!("{error} {error:?} {error:#?}").contains(&address.to_string()));
+}
+
+/// A transport of another library: it sends with `reqwest` and returns its own error, with `reqwest`'s as the cause.
+struct Wrapping(reqwest::Client);
+
+#[derive(Debug)]
+struct Wrapped(reqwest::Error);
+
+impl std::fmt::Display for Wrapped {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("made-up-secret, in the words of another library")
+    }
+}
+
+impl std::error::Error for Wrapped {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.0)
+    }
+}
+
+impl Transport for Wrapping {
+    fn send(&self, request: Request) -> TransportFuture<'_> {
+        Box::pin(async move {
+            match self.0.get(request.url()).send().await {
+                Ok(response) => panic!("nothing listens there, and {response:?} came back"),
+                Err(error) => Err(Box::new(Wrapped(error)) as TransportError),
+            }
+        })
+    }
+}
+
+#[tokio::test]
+async fn a_cause_under_another_transports_error_is_told_the_same_way() {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("a loopback port is free");
+    let address = listener.local_addr().expect("the listener has an address");
+    drop(listener);
+
+    let reqwest = reqwest::Client::builder()
+        .no_proxy()
+        .build()
+        .expect("a reqwest client builds");
+    let client = Client::builder(format!("http://{address}"))
+        .transport(Wrapping(reqwest))
+        .build()
+        .unwrap();
+
+    let error = client
+        .send(Request::new(Method::Get, "/api/v1/tags"))
+        .await
+        .unwrap_err();
+
+    assert_eq!(
+        error.to_string(),
+        "the request did not complete: the connection was not made"
+    );
+    assert_eq!(format!("{error:?}"), "Transport(NotConnected)");
+    assert!(!format!("{error} {error:?} {error:#?}").contains("made-up-secret"));
 }
 
 #[tokio::test]

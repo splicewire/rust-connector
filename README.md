@@ -90,6 +90,11 @@ fn guest(guest_token: &str) -> Result<Client, Error> {
   did not complete. `Error::Decode` holds the response when its body could not be read as the type
   a method returns. `Error::Config` says what is wrong with a client or an argument before
   anything is sent.
+- **A transport error's text is the client's own.** It reads `the request did not complete`,
+  followed by `: it timed out` or `: the connection was not made` when `reqwest` says so. It never
+  repeats the cause's words, which can name the URL, and `{:?}` prints no more:
+  `Transport(TimedOut)`, `Transport(NotConnected)` or `Transport(..)`. The cause is what
+  `source()` returns.
 - **Timeouts.** A request may take 180 seconds, with 10 seconds to connect. Change the first with
   `.timeout(duration)`; a limit of nothing is refused. Dropping the future cancels the request.
 - **Your own HTTP client.** `.reqwest(client)` sends through a `reqwest::Client` you built.
