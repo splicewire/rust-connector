@@ -15,6 +15,10 @@ pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(180);
 /// The default limit on connecting, the PHP client's.
 pub const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 
+/// The `User-Agent` of every request a client builds: the client's name and this crate's version. Without it a
+/// request sent through `reqwest` would carry no `User-Agent` at all.
+pub const USER_AGENT: &str = concat!("splicewire-rust-connector/", env!("CARGO_PKG_VERSION"));
+
 /// The token a client sends. A client sends one kind or none, never both.
 #[derive(Clone, PartialEq, Eq)]
 pub(crate) enum Auth {
@@ -70,6 +74,9 @@ impl Client {
     }
 
     /// Sends a request and returns the response as it arrived.
+    ///
+    /// It hands the request to the transport once. Whatever comes of that is what it returns: it does not send again
+    /// after an error, a time limit or any status. A caller that wants another attempt calls again.
     ///
     /// A response outside 200 to 299 is an error: a refusal the request declares when the response matches one, an
     /// API error otherwise. Dropping the returned future cancels the request.

@@ -3,8 +3,9 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use splicewire_connector::runtime::{DEFAULT_CONNECT_TIMEOUT, DEFAULT_TIMEOUT};
-use splicewire_connector::{Client, Error, Method, Recorder, Request};
+use serde_json::json;
+use splicewire_connector::runtime::{DEFAULT_CONNECT_TIMEOUT, DEFAULT_TIMEOUT, USER_AGENT};
+use splicewire_connector::{Client, Error, Method, Recorder, Request, Response};
 
 use super::{BASE_URL, recorded};
 
@@ -305,4 +306,112 @@ async fn clones_share_one_transport() {
         .map(|r| r.path().to_owned())
         .collect();
     assert_eq!(paths, ["/api/v1/a", "/api/v1/b"]);
+}
+
+/// The `User-Agent` values a request carries, whatever the case of the header's name.
+fn user_agents(request: &Request) -> Vec<&str> {
+    request
+        .headers()
+        .iter()
+        .filter(|(name, _)| name.eq_ignore_ascii_case("user-agent"))
+        .map(|(_, value)| value.as_str())
+        .collect()
+}
+
+#[tokio::test]
+async fn a_client_names_itself_in_user_agent() {
+    let name = format!("splicewire-rust-connector/{}", env!("CARGO_PKG_VERSION"));
+    assert_eq!(USER_AGENT, name);
+    let version: Vec<&str> = env!("CARGO_PKG_VERSION").split('.').collect();
+    assert_eq!(version.len(), 3, "{version:?}");
+    assert!(
+        version
+            .iter()
+            .all(|part| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit())),
+        "{version:?}"
+    );
+
+    let (bearer, bearer_recorder) = recorded();
+    let guest_recorder = Arc::new(Recorder::new());
+    let guest = Client::builder("https://acme.example.test")
+        .guest_token("guest-123")
+        .transport(guest_recorder.clone())
+        .build()
+        .unwrap();
+    let none_recorder = Arc::new(Recorder::new());
+    let none = Client::builder(BASE_URL)
+        .transport(none_recorder.clone())
+        .build()
+        .unwrap();
+    let mut write = Request::new(Method::Post, "/api/v1/fragments");
+    write.json(json!({"title": "A title"}));
+
+    for (client, recorder, request) in [
+        (
+            &bearer,
+            &bearer_recorder,
+            Request::new(Method::Get, "/api/v1/tags"),
+        ),
+        (&bearer, &bearer_recorder, write),
+        (
+            &guest,
+            &guest_recorder,
+            Request::new(Method::Get, "/api/v1/intake"),
+        ),
+        (
+            &none,
+            &none_recorder,
+            Request::new(Method::Get, "/api/v1/tags"),
+        ),
+    ] {
+        client.send(request).await.unwrap();
+
+        let sent = recorder.last().unwrap();
+        assert_eq!(user_agents(&sent), vec![name.as_str()]);
+    }
+}
+
+#[tokio::test]
+async fn a_call_is_sent_once() {
+    let later = || vec![("retry-after".to_owned(), "0".to_owned())];
+    let outcomes: Vec<(&str, Option<Response>)> = vec![
+        ("a request that did not complete", None),
+        ("a 408", Some(Response::new(408, Vec::new(), "not now"))),
+        ("a 425", Some(Response::new(425, Vec::new(), "not now"))),
+        (
+            "a 429 that names a time to come back",
+            Some(Response::new(429, later(), "not now")),
+        ),
+        ("a 500", Some(Response::new(500, Vec::new(), "not now"))),
+        ("a 502", Some(Response::new(502, Vec::new(), "not now"))),
+        (
+            "a 503 that names a time to come back",
+            Some(Response::new(503, later(), "not now")),
+        ),
+        ("a 504", Some(Response::new(504, Vec::new(), "not now"))),
+    ];
+
+    for (outcome, answer) in outcomes {
+        for method in [Method::Get, Method::Post] {
+            let (client, recorder) = recorded();
+            let transport_failed = answer.is_none();
+            match answer.clone() {
+                Some(response) => recorder.answer(response),
+                None => recorder.fail("the line went dead"),
+            };
+            let mut request = Request::new(method, "/api/v1/fragments");
+            if method == Method::Post {
+                request.json(json!({"title": "A title"}));
+            }
+
+            let error = client.send(request).await.unwrap_err();
+
+            assert_eq!(
+                matches!(error, Error::Transport(_)),
+                transport_failed,
+                "{outcome}: {error:?}"
+            );
+            assert_eq!(recorder.requests().len(), 1, "{outcome}, {method:?}");
+        }
+    }
 }

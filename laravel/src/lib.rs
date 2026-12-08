@@ -29,7 +29,8 @@
 //!   seconds Laravel gives a request.
 //!
 //! The transport holds an HTTP client of its own to keep them, so the hooks and settings of the application's
-//! default client do not apply to it. Requests carry Laravel's `User-Agent`.
+//! default client do not apply to it. Requests carry the client's own `User-Agent`
+//! ([`splicewire_connector::runtime::USER_AGENT`]) in place of Laravel's.
 //!
 //! # Where it may be used
 //!

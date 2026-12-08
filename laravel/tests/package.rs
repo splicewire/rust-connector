@@ -19,7 +19,7 @@ use laravel::foundation::{ApplicationBuilder, StartupError};
 use laravel::http::client;
 use laravel::testing::prelude::*;
 use splicewire_connector::api::{compositions, enums, fragments, tags, thread as threads, types};
-use splicewire_connector::runtime::DEFAULT_TIMEOUT;
+use splicewire_connector::runtime::{DEFAULT_TIMEOUT, USER_AGENT};
 use splicewire_connector::{Client, Error, File, Recorder, Request};
 use splicewire_connector_laravel::{LaravelTransport, SplicewireConfig, SplicewireServiceProvider};
 
@@ -417,31 +417,60 @@ async fn a_redirect_from_a_server_is_not_followed() {
     assert_eq!(server.requests().len(), 1);
 }
 
+/// Contract section 7, "A call is sent once". Laravel's HTTP client sends a request again when a request asks it to:
+/// after a failed connection or a status outside 200 to 299, waiting as long as a `Retry-After` says. The transport
+/// never asks, so each of these calls is one request, and what came of it is what the caller gets.
 #[laravel::test(app = create)]
 async fn each_call_sends_one_request(app: Application) {
     let http = client::fake()
         .with(
-            "api.splicewire.test/*",
-            client::response().status(503).body("down for a moment"),
+            "api.splicewire.test/beam/taxonomy/tags*",
+            client::response()
+                .status(503)
+                .header("retry-after", "0")
+                .body("down for a moment"),
+        )
+        .with(
+            "api.splicewire.test/splice/tower/threads",
+            client::response().status(429).header("retry-after", "0"),
+        )
+        .with(
+            "api.splicewire.test/splice/tower/compositions/c1/augmentation*",
+            client::failed_connection(),
         )
         .prevent_stray_requests();
     let splicewire = app.resolve::<Client>().await;
 
-    let error = splicewire
+    let read = splicewire
         .tags()
         .list_tag(a_tag_search())
         .await
         .expect_err("a server error");
+    let write = splicewire
+        .thread()
+        .create_thread(a_thread())
+        .await
+        .expect_err("a 429");
+    let lost = splicewire
+        .compositions()
+        .augmentation("c1", compositions::AugmentationCompositionInput::default())
+        .await
+        .expect_err("a failed connection");
 
-    assert!(matches!(error, Error::Api(_)), "{error:?}");
-    assert_eq!(error.status(), Some(503));
+    assert!(matches!(read, Error::Api(_)), "{read:?}");
+    assert_eq!(read.status(), Some(503));
     assert_eq!(
-        error
-            .response()
-            .map(|response| response.text().into_owned()),
+        read.response().map(|response| response.text().into_owned()),
         Some("down for a moment".to_owned())
     );
-    http.assert_sent_count(1);
+    assert_eq!(write.status(), Some(429));
+    assert_eq!(lost.status(), None);
+    let sent: Vec<String> = http
+        .sent()
+        .iter()
+        .map(|request| request.method().as_str().to_owned())
+        .collect();
+    assert_eq!(sent, ["GET", "POST", "GET"]);
 }
 
 #[laravel::test(app = create)]
@@ -577,11 +606,44 @@ async fn a_request_really_sent_is_the_request_the_client_builds() {
         "\r\nauthorization: bearer made-up-token\r\n",
         "\r\naccept: application/json\r\n",
         "\r\ncontent-type: application/json\r\n",
-        "\r\nuser-agent: laravel-rust/",
     ] {
         assert!(head.contains(line), "{line}\n{head}");
     }
+    let named: Vec<&str> = head
+        .lines()
+        .filter(|line| line.starts_with("user-agent:"))
+        .collect();
+    assert_eq!(
+        named,
+        vec![format!("user-agent: {USER_AGENT}").as_str()],
+        "{head}"
+    );
     assert_eq!(body, expected.body_bytes());
+}
+
+/// Laravel's HTTP client names itself on a request that names no one. The client's request names the client, so
+/// that is the one name the fake, and the API, see.
+#[laravel::test(app = create)]
+async fn a_request_through_the_fake_carries_the_clients_name(app: Application) {
+    let http = client::fake()
+        .with("api.splicewire.test/beam/taxonomy/tags*", two_tags())
+        .prevent_stray_requests();
+    let splicewire = app.resolve::<Client>().await;
+
+    splicewire
+        .tags()
+        .list_tag(a_tag_search())
+        .await
+        .expect("the faked answer");
+
+    let sent = only(&http);
+    let named: Vec<&str> = sent
+        .headers()
+        .get_all("user-agent")
+        .iter()
+        .map(|value| value.to_str().expect("a name that is text"))
+        .collect();
+    assert_eq!(named, vec![USER_AGENT]);
 }
 
 #[laravel::test(app = create)]

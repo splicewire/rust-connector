@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 use serde_json::{Map, Value};
 
-use super::client::Auth;
+use super::client::{Auth, USER_AGENT};
 use super::encode::{Scalar, path_segment, percent_encode, to_json};
 use super::error::{Error, Refusal};
 use super::multipart::{self, File, Part};
@@ -418,11 +418,14 @@ impl Request {
         }
     }
 
-    /// The request as the transport receives it: the base URL, `Accept`, the client's token, and the body's
-    /// `Content-Type`.
+    /// The request as the transport receives it: the base URL, `Accept`, the client's name in `User-Agent`, the
+    /// client's token, and the body's `Content-Type`.
     pub(crate) fn prepared(mut self, base_url: &str, auth: &Auth) -> Self {
         self.base_url = base_url.to_owned();
-        self.headers = vec![("accept".to_owned(), "application/json".to_owned())];
+        self.headers = vec![
+            ("accept".to_owned(), "application/json".to_owned()),
+            ("user-agent".to_owned(), USER_AGENT.to_owned()),
+        ];
 
         match auth {
             Auth::None => {}

@@ -35,6 +35,18 @@ argument, hands it to `Client::send` and reads the `Response` with one of its de
 (`data`, `data_list`, `find`, `find_at`). A helper the generated code calls is part of the
 contract: renaming or removing one breaks every generated module.
 
+Two rules of the contract (section 7) are about what the client sends, and each has a test in
+`tests/runtime/`:
+
+- **The client names itself.** `Request::prepared` puts `user-agent: splicewire-rust-connector/<version>`
+  (`runtime::USER_AGENT`) on every request before the transport is given it, so the recorder, a
+  caller's `reqwest` client and a custom transport all send it. The version is `Cargo.toml`'s.
+  `a_client_names_itself_in_user_agent` holds the header.
+- **A call is sent once.** `Client::send` calls the transport one time and returns what came of
+  it. It never sends again: not after an error, a time limit or any status. `a_call_is_sent_once`
+  counts the requests, and `a_request_the_server_read_and_did_not_answer_is_not_written_again`
+  holds what the contract says of `reqwest` on a connection that has already carried a request.
+
 ## Prove a change
 
 All five must pass before a commit:
@@ -88,9 +100,12 @@ on it, and no command run here builds it.
   and it is not done from here.
 - **The transport keeps three rules of the client the runtime builds** where Laravel's client
   would do otherwise: no redirect is followed, each call sends one request, and the limit is the
-  package's setting in place of Laravel's 30 seconds. Each has a test. It holds a Laravel HTTP
-  client of its own to keep them, so the application's fakes answer it and the hooks of the
-  application's default client do not run for it.
+  package's setting in place of Laravel's 30 seconds. Each has a test, and
+  `each_call_sends_one_request` is the second's: Laravel's client sends again only when a request
+  asks it to, and the transport never asks. It holds a Laravel HTTP client of its own to keep
+  them, so the application's fakes answer it and the hooks of the application's default client do
+  not run for it. The request carries the client's `user-agent`, so that is sent in place of
+  Laravel's.
 - **`Error` gains no variant for Laravel.** Laravel's error is the boxed cause of
   `Error::Transport`, and a caller downcasts it.
 - **Its tests name services** of the API committed here (`tags`, `thread`, `fragments`,

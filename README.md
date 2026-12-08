@@ -100,6 +100,16 @@ fn guest(guest_token: &str) -> Result<Client, Error> {
   keeps its own behaviour.
 - **TLS** is verified by the client this crate builds, and no setting turns that off. A client you
   pass with `.reqwest` keeps its own settings.
+- **The client names itself.** Every request carries `User-Agent: splicewire-rust-connector/<version>`,
+  which is `runtime::USER_AGENT`, through your own `reqwest` client or transport too. Without it a
+  request would carry no `User-Agent`, and the API names a sign-in token after the one that asked
+  for it.
+- **A call is sent once.** `send` hands the request to the transport one time and returns what
+  happened. It does not send again after an error, a time limit or any status, `Retry-After`
+  included, and no setting makes it. A write sent twice is two writes; call again when you want
+  another attempt. `reqwest` under it writes a request again on another connection only when the
+  first could not have delivered it to the server. It never writes again a request the server may
+  have received.
 
 ## Test your own code without a network
 

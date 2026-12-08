@@ -115,9 +115,10 @@ is empty.
   place of the 30 seconds Laravel gives a request. `LaravelTransport::new(limit)` sets another for
   a client built by hand.
 
-The transport holds an HTTP client of its own to keep them. The application's fakes answer it,
-and its requests carry Laravel's `User-Agent` (`Laravel-Rust/<version>`). The hooks and settings
-of the application's default HTTP client do not apply to it.
+The transport holds an HTTP client of its own to keep them. The application's fakes answer it.
+The hooks and settings of the application's default HTTP client do not apply to it. Its requests
+carry the client's own `User-Agent`, `splicewire-rust-connector/<version>`, in place of Laravel's
+(`Laravel-Rust/<version>`).
 
 Laravel's HTTP client works inside the application: while it handles a request or runs a command,
 in `Application::scope`, or in a task spawned with `laravel::task::spawn`. Anywhere else, a task

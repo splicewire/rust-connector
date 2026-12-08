@@ -14,7 +14,7 @@ mod request;
 mod response;
 mod transport;
 
-pub use client::{Client, ClientBuilder, DEFAULT_CONNECT_TIMEOUT, DEFAULT_TIMEOUT};
+pub use client::{Client, ClientBuilder, DEFAULT_CONNECT_TIMEOUT, DEFAULT_TIMEOUT, USER_AGENT};
 pub use encode::{Scalar, bind, bind_required, path_segment, to_json};
 pub use error::{Error, Refusal, Refused, TransportError};
 pub use multipart::{File, Part};

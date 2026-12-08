@@ -3,7 +3,7 @@
 
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
-use std::sync::mpsc::{self, Receiver};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
@@ -313,4 +313,148 @@ async fn a_host_that_refuses_the_connection_is_a_transport_error() {
         .unwrap_err();
 
     assert!(matches!(error, Error::Transport(_)), "{error:?}");
+}
+
+#[tokio::test]
+async fn the_default_transport_sends_the_clients_name_and_no_other() {
+    let (base_url, server) = answering(concat!(
+        "HTTP/1.1 200 OK\r\n",
+        "Content-Type: application/json\r\n",
+        "Content-Length: 2\r\n",
+        "Connection: close\r\n",
+        "\r\n",
+        "{}",
+    ));
+
+    let client = direct(&base_url).build().unwrap();
+    client
+        .send(Request::new(Method::Get, "/api/v1/tags"))
+        .await
+        .unwrap();
+
+    let received = server.join().expect("the listener finished");
+    let (head, _) = head_and_body(&received);
+    let named: Vec<&str> = head
+        .lines()
+        .filter(|line| line.starts_with("user-agent:"))
+        .collect();
+
+    assert_eq!(
+        named,
+        vec![
+            format!(
+                "user-agent: splicewire-rust-connector/{}",
+                env!("CARGO_PKG_VERSION")
+            )
+            .as_str()
+        ],
+        "{head}"
+    );
+}
+
+/// Serves a connection that is used twice: answers its first request and keeps the connection open, then reads the
+/// second request whole and closes the connection without a byte of an answer. From then until the test says the
+/// call is over it reads a request from any new connection and closes that too. It returns every request it read, so
+/// a request that was written again is one more than the two that were sent.
+fn hanging_up_on_the_second() -> (String, Sender<()>, JoinHandle<Vec<Vec<u8>>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("a loopback port is free");
+    let address = listener.local_addr().expect("the listener has an address");
+    let (over, is_over) = mpsc::channel::<()>();
+
+    let server = thread::spawn(move || {
+        let mut requests = Vec::new();
+        let (mut stream, _) = listener.accept().expect("the client connects");
+        stream
+            .set_read_timeout(Some(Duration::from_secs(10)))
+            .expect("a read timeout can be set");
+
+        requests.push(read_request(&mut stream));
+        stream
+            .write_all(
+                b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}",
+            )
+            .expect("the answer is written");
+        requests.push(read_request(&mut stream));
+        drop(stream);
+
+        listener
+            .set_nonblocking(true)
+            .expect("the listener can stop waiting");
+        let mut last_look = false;
+        loop {
+            while let Ok((mut again, _)) = listener.accept() {
+                again.set_nonblocking(false).expect("a connection can wait");
+                again
+                    .set_read_timeout(Some(Duration::from_millis(500)))
+                    .expect("a read timeout can be set");
+                let request = read_request(&mut again);
+                if !request.is_empty() {
+                    requests.push(request);
+                }
+            }
+            if last_look {
+                return requests;
+            }
+            last_look = !matches!(
+                is_over.recv_timeout(Duration::from_millis(5)),
+                Err(RecvTimeoutError::Timeout)
+            );
+        }
+    });
+
+    (format!("http://{address}"), over, server)
+}
+
+/// The contract, section 7, "A call is sent once": what `reqwest` writes again of its own accord is a request the
+/// server did not take. Here the server took it and hung up, on a connection that had already carried a request.
+#[tokio::test]
+async fn a_request_the_server_read_and_did_not_answer_is_not_written_again() {
+    for method in [
+        Method::Get,
+        Method::Post,
+        Method::Put,
+        Method::Patch,
+        Method::Delete,
+    ] {
+        let (base_url, over, server) = hanging_up_on_the_second();
+        let reqwest = reqwest::Client::builder()
+            .no_proxy()
+            .timeout(Duration::from_secs(5))
+            .build()
+            .expect("a reqwest client builds");
+        let client = Client::builder(&base_url).reqwest(reqwest).build().unwrap();
+        client
+            .send(Request::new(Method::Get, "/api/v1/tags"))
+            .await
+            .unwrap();
+        let mut request = Request::new(method, "/api/v1/fragments/f1");
+        if !matches!(method, Method::Get | Method::Delete) {
+            request.json(json!({"title": "A title"}));
+        }
+
+        let error = client.send(request).await.unwrap_err();
+
+        assert!(
+            matches!(error, Error::Transport(_)),
+            "{method:?}: {error:?}"
+        );
+        over.send(()).expect("the listener is still there");
+        let received = server.join().expect("the listener finished");
+        let heads: Vec<String> = received
+            .iter()
+            .map(|request| String::from_utf8_lossy(request).to_ascii_lowercase())
+            .collect();
+        assert_eq!(heads.len(), 2, "{method:?}: {heads:?}");
+        assert!(
+            heads[0].starts_with("get /api/v1/tags http/1.1\r\n"),
+            "{heads:?}"
+        );
+        assert!(
+            heads[1].starts_with(&format!(
+                "{} /api/v1/fragments/f1 http/1.1\r\n",
+                format!("{method:?}").to_ascii_lowercase()
+            )),
+            "{method:?} did not arrive on the connection that was already open: {heads:?}"
+        );
+    }
 }
