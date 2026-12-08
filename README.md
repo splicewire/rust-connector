@@ -21,6 +21,18 @@ Both halves follow one set of rules, the client contract in `splicewire/laravel-
 `docs/go-and-rust-client-contract.md`. The Go client, `splicewire/go-connector`, follows the same
 contract.
 
+## Install
+
+The crate is not on crates.io yet. Until it is, name this repository in `Cargo.toml`:
+
+```toml
+[dependencies]
+splicewire-connector = { git = "https://github.com/splicewire/rust-connector" }
+```
+
+A release is the version in `Cargo.toml`, with a tag `vX.Y.Z` on the same commit. The client sends
+it in `User-Agent`. Before `1.0.0`, a release that breaks a caller raises the middle number.
+
 ## Use
 
 Each domain of the API is a service on the client. A method takes the path arguments in order,

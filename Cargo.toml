@@ -5,7 +5,10 @@ edition = "2024"
 rust-version = "1.85"
 description = "API client for Splicewire"
 license = "MIT"
-publish = false
+repository = "https://github.com/splicewire/rust-connector"
+readme = "README.md"
+keywords = ["splicewire", "api", "client"]
+categories = ["api-bindings"]
 
 [lib]
 name = "splicewire_connector"
