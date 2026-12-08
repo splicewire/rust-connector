@@ -292,7 +292,7 @@ pub struct ListFragmentInput {
     pub page: Option<i64>,
     /// Records per page. Defaults to 20.
     pub per_page: Option<i64>,
-    /// Keyed by facet: concept, contentType, externalRef, keywords, media, name, producedByCircuit, silos, source, tags, tags:all.
+    /// Keyed by facet: concept, contentType, externalRef, holdsFile, keywords, media, name, producedByCircuit, silos, source, tags, tags:all.
     pub filter: Option<std::collections::BTreeMap<String, String>>,
 }
 

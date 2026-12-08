@@ -854,7 +854,7 @@ pub struct IngestRunData {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct FragmentExternalProvenanceData946dcc15 {
+pub struct FragmentExternalProvenanceData41867d6b {
     /// The provenance key — a federation grant (`federation:{grant}`) or a conduit source name.
     #[serde(rename = "source")]
     pub source: String,
@@ -868,13 +868,13 @@ pub struct FragmentExternalProvenanceData946dcc15 {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct LineageSnapshotData8dd7e2e3 {
+pub struct LineageSnapshotDataBf670848 {
     #[serde(rename = "kind")]
     pub kind: String,
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct LineageCauserData83b30420 {
+pub struct LineageCauserData66624340 {
     #[serde(rename = "id")]
     pub id: String,
     #[serde(rename = "name")]
@@ -883,7 +883,7 @@ pub struct LineageCauserData83b30420 {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct LineageDataE0ac81b4 {
+pub struct LineageData248faf83 {
     #[serde(rename = "id")]
     pub id: String,
     #[serde(rename = "producedType")]
@@ -897,10 +897,10 @@ pub struct LineageDataE0ac81b4 {
     #[serde(rename = "label")]
     pub label: String,
     #[serde(rename = "snapshot")]
-    pub snapshot: LineageSnapshotData8dd7e2e3,
+    pub snapshot: LineageSnapshotDataBf670848,
     #[serde(rename = "causer")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub causer: Option<LineageCauserData83b30420>,
+    pub causer: Option<LineageCauserData66624340>,
     #[serde(rename = "producedAt")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub produced_at: Option<String>,
@@ -980,7 +980,7 @@ pub struct FragmentData {
     /// fragment-producers-and-chunking 02: provenance for a `fragments.search` hit with no local Fragment row (a federated peer's shadow or a conduit-backed source). Null for every ordinary fragment and for a local search hit.
     #[serde(rename = "external")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub external: Option<FragmentExternalProvenanceData946dcc15>,
+    pub external: Option<FragmentExternalProvenanceData41867d6b>,
     #[serde(rename = "silos")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub silos: Option<Vec<serde_json::Value>>,
@@ -989,10 +989,22 @@ pub struct FragmentData {
     pub tags: Option<Vec<serde_json::Value>>,
     #[serde(rename = "lineage")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub lineage: Option<LineageDataE0ac81b4>,
+    pub lineage: Option<LineageData248faf83>,
     #[serde(rename = "media")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub media: Option<Vec<serde_json::Value>>,
+    /// File name of the first file the fragment holds. Null when it holds none, and off the list.
+    #[serde(rename = "fileName")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub file_name: Option<String>,
+    /// IANA media type of that file.
+    #[serde(rename = "fileType")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub file_type: Option<String>,
+    /// Size of that file in bytes.
+    #[serde(rename = "fileSize")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub file_size: Option<i64>,
     #[serde(rename = "conceptAnchorsCount")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub concept_anchors_count: Option<i64>,
