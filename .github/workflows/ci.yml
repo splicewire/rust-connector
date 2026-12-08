@@ -1,0 +1,86 @@
+# The commands are the ones under "Prove a change" in README.md and laravel/README.md.
+# Nothing here reaches a private repository or needs a secret.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  client:
+    name: client (Rust 1.100.1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RUSTUP_TOOLCHAIN: "1.100.1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt --no-self-update
+      - run: rustc --version && cargo --version
+      - run: cargo build --locked
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo fmt --check
+      - run: cargo test --locked
+      - name: the wire replay, by name
+        run: cargo test --locked --test conformance
+      - run: cargo doc --locked --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  client-minimum:
+    # 1.85.0 is the rust-version Cargo.toml names. It builds, tests and documents the crate.
+    # clippy and rustfmt run on the pinned toolchain above only: src/api/mod.rs allows a lint
+    # (clippy::doc_overindented_list_items) that 1.85's clippy does not know.
+    name: client (Rust 1.85.0, the minimum)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RUSTUP_TOOLCHAIN: "1.85.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.85.0 --profile minimal --no-self-update
+      - run: rustc --version && cargo --version
+      - run: cargo build --locked
+      - run: cargo test --locked
+      - run: cargo doc --locked --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  laravel:
+    name: laravel (Rust 1.99.0)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Laravel Rust's floor, which laravel/Cargo.toml names.
+      RUSTUP_TOOLCHAIN: "1.99.0"
+    defaults:
+      run:
+        working-directory: laravel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.99.0 --profile minimal --component clippy,rustfmt --no-self-update
+      - run: rustc --version && cargo --version
+      - run: cargo build --locked
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo fmt --check
+      - run: cargo test --locked
+      - run: cargo doc --locked --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
