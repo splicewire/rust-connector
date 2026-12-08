@@ -220,10 +220,11 @@ pub struct Corpus {
     uncased: Vec<Uncased>,
 }
 
-/// A method the corpus holds no case for, and why: `{method, reason, detail}`, all three and nothing else.
+/// A method the corpus holds no case for, and why: `{method, reason, detail}`, all three and nothing else, with a
+/// method and a detail that say something.
 ///
-/// Nothing reads the three after the file is read. They are here so that an entry that is not one is refused: a file
-/// with no case stands on its `uncased` entries alone, and `[null]` names no method.
+/// Nothing replays the three. They are here so that an entry that is not one is refused: a file with no case stands
+/// on its `uncased` entries alone, and neither `[null]` nor an entry whose method is `""` names a method.
 #[allow(dead_code)]
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -234,11 +235,27 @@ struct Uncased {
 }
 
 /// Reads the `uncased` list. Each entry is read as an object first, because serde reads a struct from a list of its
-/// members in order as well, and `["m", "emptyRecord", "d"]` is not `{method, reason, detail}`.
+/// members in order as well, and `["m", "emptyRecord", "d"]` is not `{method, reason, detail}`. An entry whose method
+/// or detail is empty or blank is refused too: it names no method, or does not say why.
 fn entries<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<Uncased>, D::Error> {
     Vec::<Map<String, Value>>::deserialize(deserializer)?
         .into_iter()
-        .map(|entry| serde_json::from_value(Value::Object(entry)).map_err(serde::de::Error::custom))
+        .map(|entry| {
+            let entry: Uncased =
+                serde_json::from_value(Value::Object(entry)).map_err(serde::de::Error::custom)?;
+
+            if entry.method.trim().is_empty() {
+                return Err(serde::de::Error::custom(
+                    "the member `method` names no method",
+                ));
+            }
+
+            if entry.detail.trim().is_empty() {
+                return Err(serde::de::Error::custom("the member `detail` says nothing"));
+            }
+
+            Ok(entry)
+        })
         .collect()
 }
 

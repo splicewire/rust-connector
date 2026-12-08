@@ -130,9 +130,10 @@ A file of the corpus is read strictly (`Corpus::parse`). It is written for this 
 contract and for the domain it is read as, it holds no member the contract does not name, and it
 has a case or names a method without one. An `uncased` entry is `{method, reason, detail}`: three
 strings and nothing else, with a reason of the contract's closed list (`Reason`). An entry that
-is `null` or a list, one with a member missing or a member more, and one with another reason are
-each refused, so `"cases": []` beside `"uncased": [null]` is not a file that proves something.
-When the contract adds a reason, add it to `Reason`.
+is `null` or a list, one with a member missing or a member more, one with another reason, and
+one whose method or detail is empty or blank are each refused, so `"cases": []` beside
+`"uncased": [null]` is not a file that proves something. When the contract adds a reason, add it
+to `Reason`.
 
 `tests/harness/` tests the replay itself, with text of its own (`cargo test --test harness`). A
 test of the replay goes there and never in `tests/conformance/`: that binary holds one test for

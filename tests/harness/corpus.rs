@@ -140,6 +140,34 @@ fn a_member_of_an_entry_that_is_not_a_string_is_refused() {
     }
 }
 
+/// A file with no case stands on the methods it names. An entry with the three members and nothing in its method
+/// names none, and one with nothing in its detail does not say why.
+#[test]
+fn an_entry_whose_method_or_detail_says_nothing_is_refused() {
+    for (member, said, nothing) in [
+        ("method", "the member `method` names no method", ""),
+        ("method", "the member `method` names no method", r" \t"),
+        ("detail", "the member `detail` says nothing", ""),
+        ("detail", "the member `detail` says nothing", "  "),
+    ] {
+        let entry = ENTRY.replace(
+            match member {
+                "method" => r#""method": "showFrame""#,
+                _ => r#""detail": "frame is a number""#,
+            },
+            &format!(r#""{member}": "{nothing}""#),
+        );
+
+        assert_ne!(entry, ENTRY);
+
+        for entries in [format!("[{entry}]"), format!("[{ENTRY}, {entry}]")] {
+            let refusal = refused(&file(&entries));
+
+            assert!(refusal.starts_with(said), "{entries}: {refusal}");
+        }
+    }
+}
+
 #[test]
 fn a_file_with_no_case_and_no_method_without_one_proves_nothing() {
     assert_eq!(
