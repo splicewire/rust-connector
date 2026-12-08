@@ -177,7 +177,8 @@ also compiles every example in this file, and builds `examples/live_proof.rs` wi
 with the cases whose request is not the one the PHP client sent. Add `-- --show-output` to see how
 many cases each domain replayed. `cargo test --test harness` tests the replay itself: that it
 compares the numbers of two JSON bodies exactly, so `2` and `2.0` are one number and
-`9007199254740993` is not `9007199254740992.0`.
+`9007199254740993` is not `9007199254740992.0`, and that it refuses a file of the corpus that is
+not one.
 
 None of these commands builds or tests `laravel/`, which is a workspace of its own. After a change
 there, or to the client's builder, its transport or its request and response, run the same five in

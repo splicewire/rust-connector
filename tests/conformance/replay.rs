@@ -211,12 +211,46 @@ fn differences(case: &Case, given: &Given, outcome: Outcome, requests: &[Request
 /// One file of the corpus.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Corpus {
+pub struct Corpus {
     contract: u64,
     domain: String,
     cases: Vec<Case>,
     /// The methods no case could be written for, each with its reason. They are not replayed.
-    uncased: Vec<Value>,
+    #[serde(deserialize_with = "entries")]
+    uncased: Vec<Uncased>,
+}
+
+/// A method the corpus holds no case for, and why: `{method, reason, detail}`, all three and nothing else.
+///
+/// Nothing reads the three after the file is read. They are here so that an entry that is not one is refused: a file
+/// with no case stands on its `uncased` entries alone, and `[null]` names no method.
+#[allow(dead_code)]
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Uncased {
+    method: String,
+    reason: Reason,
+    detail: String,
+}
+
+/// Reads the `uncased` list. Each entry is read as an object first, because serde reads a struct from a list of its
+/// members in order as well, and `["m", "emptyRecord", "d"]` is not `{method, reason, detail}`.
+fn entries<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<Uncased>, D::Error> {
+    Vec::<Map<String, Value>>::deserialize(deserializer)?
+        .into_iter()
+        .map(|entry| serde_json::from_value(Value::Object(entry)).map_err(serde::de::Error::custom))
+        .collect()
+}
+
+/// Why a method has no case. The list is closed (the contract, section 9).
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum Reason {
+    PathArgumentType,
+    PathValueReserved,
+    TypeHasNoValue,
+    RequiredCycle,
+    EmptyRecord,
 }
 
 impl Corpus {
@@ -228,29 +262,37 @@ impl Corpus {
         let text = std::fs::read_to_string(&path).unwrap_or_else(|error| {
             panic!("the corpus file {} was not read: {error}", path.display())
         });
-        let corpus: Self = serde_json::from_str(&text).unwrap_or_else(|error| {
-            panic!("{} is not a file of the corpus: {error}", path.display())
-        });
 
-        assert_eq!(
-            corpus.contract,
-            CONTRACT,
-            "{} is written for another version of the contract",
-            path.display()
-        );
-        assert_eq!(
-            corpus.domain,
-            domain,
-            "{} holds the cases of another domain",
-            path.display()
-        );
-        assert!(
-            !(corpus.cases.is_empty() && corpus.uncased.is_empty()),
-            "{} has no case and names no method without one, so it proves nothing",
-            path.display()
-        );
+        Self::parse(&text, domain).unwrap_or_else(|fault| panic!("{} {fault}", path.display()))
+    }
 
-        corpus
+    /// Reads the text of a file of the corpus as the file of one domain. An error is what is wrong with the file,
+    /// worded to follow the file's name.
+    pub fn parse(text: &str, domain: &str) -> Result<Self, String> {
+        let corpus: Self = serde_json::from_str(text)
+            .map_err(|error| format!("is not a file of the corpus: {error}"))?;
+
+        if corpus.contract != CONTRACT {
+            return Err(format!(
+                "is written for another version of the contract: {}, where this replay reads {CONTRACT}",
+                corpus.contract
+            ));
+        }
+
+        if corpus.domain != domain {
+            return Err(format!(
+                "holds the cases of another domain: {}",
+                corpus.domain
+            ));
+        }
+
+        if corpus.cases.is_empty() && corpus.uncased.is_empty() {
+            return Err(
+                "has no case and names no method without one, so it proves nothing".to_owned(),
+            );
+        }
+
+        Ok(corpus)
     }
 }
 
