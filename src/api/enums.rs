@@ -132,7 +132,7 @@ impl<'de> serde::Deserialize<'de> for NotationFormat {
 
 /// One of the values the API declares, or `Unknown` for a value it has added since.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub enum AugmentationErrorCode1dbbf543 {
+pub enum AugmentationErrorCode3be7cd69 {
     /// `binding_absent`
     BindingAbsent,
     /// `binding_inactive`
@@ -163,7 +163,7 @@ pub enum AugmentationErrorCode1dbbf543 {
     Unknown(String),
 }
 
-impl AugmentationErrorCode1dbbf543 {
+impl AugmentationErrorCode3be7cd69 {
     /// The value as it is on the wire.
     pub fn as_str(&self) -> &str {
         match self {
@@ -185,7 +185,7 @@ impl AugmentationErrorCode1dbbf543 {
     }
 }
 
-impl From<&str> for AugmentationErrorCode1dbbf543 {
+impl From<&str> for AugmentationErrorCode3be7cd69 {
     fn from(value: &str) -> Self {
         match value {
             "binding_absent" => Self::BindingAbsent,
@@ -206,19 +206,19 @@ impl From<&str> for AugmentationErrorCode1dbbf543 {
     }
 }
 
-impl runtime::Scalar for AugmentationErrorCode1dbbf543 {
+impl runtime::Scalar for AugmentationErrorCode3be7cd69 {
     fn wire(&self) -> String {
         self.as_str().to_owned()
     }
 }
 
-impl serde::Serialize for AugmentationErrorCode1dbbf543 {
+impl serde::Serialize for AugmentationErrorCode3be7cd69 {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         serializer.serialize_str(self.as_str())
     }
 }
 
-impl<'de> serde::Deserialize<'de> for AugmentationErrorCode1dbbf543 {
+impl<'de> serde::Deserialize<'de> for AugmentationErrorCode3be7cd69 {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let value = <String as serde::Deserialize>::deserialize(deserializer)?;
 
@@ -288,7 +288,7 @@ impl<'de> serde::Deserialize<'de> for AugmentationRunState {
 
 /// One of the values the API declares, or `Unknown` for a value it has added since.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub enum AugmentationErrorCode9888f52d {
+pub enum AugmentationErrorCode5e173b11 {
     /// `binding_absent`
     BindingAbsent,
     /// `binding_inactive`
@@ -319,7 +319,7 @@ pub enum AugmentationErrorCode9888f52d {
     Unknown(String),
 }
 
-impl AugmentationErrorCode9888f52d {
+impl AugmentationErrorCode5e173b11 {
     /// The value as it is on the wire.
     pub fn as_str(&self) -> &str {
         match self {
@@ -341,7 +341,7 @@ impl AugmentationErrorCode9888f52d {
     }
 }
 
-impl From<&str> for AugmentationErrorCode9888f52d {
+impl From<&str> for AugmentationErrorCode5e173b11 {
     fn from(value: &str) -> Self {
         match value {
             "binding_absent" => Self::BindingAbsent,
@@ -362,19 +362,19 @@ impl From<&str> for AugmentationErrorCode9888f52d {
     }
 }
 
-impl runtime::Scalar for AugmentationErrorCode9888f52d {
+impl runtime::Scalar for AugmentationErrorCode5e173b11 {
     fn wire(&self) -> String {
         self.as_str().to_owned()
     }
 }
 
-impl serde::Serialize for AugmentationErrorCode9888f52d {
+impl serde::Serialize for AugmentationErrorCode5e173b11 {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         serializer.serialize_str(self.as_str())
     }
 }
 
-impl<'de> serde::Deserialize<'de> for AugmentationErrorCode9888f52d {
+impl<'de> serde::Deserialize<'de> for AugmentationErrorCode5e173b11 {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let value = <String as serde::Deserialize>::deserialize(deserializer)?;
 

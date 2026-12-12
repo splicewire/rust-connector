@@ -219,7 +219,7 @@ pub struct NotationRunData {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MusicKey89aceb95 {
+pub struct MusicKeyB56a19a9 {
     /// Note name: "C", "G", "Eb", "F#".
     #[serde(rename = "tonic")]
     pub tonic: String,
@@ -230,7 +230,7 @@ pub struct MusicKey89aceb95 {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MelodyNote0fe95cab {
+pub struct MelodyNoteF273b735 {
     /// Absolute MIDI pitch 0–127 (middle C = 60).
     #[serde(rename = "pitch")]
     pub pitch: i64,
@@ -243,7 +243,7 @@ pub struct MelodyNote0fe95cab {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct ChordChange8bf9fa4c {
+pub struct ChordChange89419f68 {
     /// The chord symbol, as authored: "Bb", "Dm7", "C/E".
     #[serde(rename = "symbol")]
     pub symbol: String,
@@ -253,7 +253,7 @@ pub struct ChordChange8bf9fa4c {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MusicSection9ad5990b {
+pub struct MusicSectionC47fca3e {
     /// INTRO | VERSE | CHORUS | BRIDGE | OUTRO | INSTRUMENTAL — drives density/velocity.
     #[serde(rename = "tag")]
     pub tag: String,
@@ -267,7 +267,7 @@ pub struct MusicSection9ad5990b {
     /// Optional real melodic line (beat-relative). Omit → Arranger derives one (MelodyWriter).
     #[serde(rename = "melody")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub melody: Option<Vec<MelodyNote0fe95cab>>,
+    pub melody: Option<Vec<MelodyNoteF273b735>>,
     /// Optional. Overrides the song tempo from this section onward.
     #[serde(rename = "tempo")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -279,16 +279,16 @@ pub struct MusicSection9ad5990b {
     /// Optional sub-bar harmony: each chord with its start in beats from the section start, in increasing order. chords\[i\] must equal the change sounding at bar i downbeat. Omit → one chord per bar.
     #[serde(rename = "changes")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub changes: Option<Vec<ChordChange8bf9fa4c>>,
+    pub changes: Option<Vec<ChordChange89419f68>>,
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Schema2e14068b9286503d0c6cbfa16fc2814d35bb3e108f9d3f6b0733e4a88fd05ea6Ca3b4498 {
+pub struct Schema2e14068b9286503d0c6cbfa16fc2814d35bb3e108f9d3f6b0733e4a88fd05ea684c509da {
     #[serde(rename = "key")]
-    pub key: MusicKey89aceb95,
+    pub key: MusicKeyB56a19a9,
     /// Ordered musical form; each section is N bars = N chords.
     #[serde(rename = "sections")]
-    pub sections: Vec<MusicSection9ad5990b>,
+    pub sections: Vec<MusicSectionC47fca3e>,
     /// Default quarter-note tempo. The Arranger no longer infers from occasion. A section may override.
     #[serde(rename = "tempo")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -297,7 +297,7 @@ pub struct Schema2e14068b9286503d0c6cbfa16fc2814d35bb3e108f9d3f6b0733e4a88fd05ea
     #[serde(rename = "meter")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub meter: Option<String>,
-    /// Named vibe biasing density/tempo (Arranger Feel::fromArray).
+    /// Optional named vibe, e.g. "anthemic", "laid-back". Read as the one-shot bank descriptor and as the generative render's vendor style tags; omit → each reader's default.
     #[serde(rename = "feel")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub feel: Option<String>,
@@ -327,7 +327,7 @@ pub struct AugmentationMixData {
 pub struct AugmentationBriefData {
     /// The music to realise (music/intent v2), inline.
     #[serde(rename = "intent")]
-    pub intent: Schema2e14068b9286503d0c6cbfa16fc2814d35bb3e108f9d3f6b0733e4a88fd05ea6Ca3b4498,
+    pub intent: Schema2e14068b9286503d0c6cbfa16fc2814d35bb3e108f9d3f6b0733e4a88fd05ea684c509da,
     /// Passes the loop may run, 1 to 3.
     #[serde(rename = "max_iterations")]
     pub max_iterations: i64,
@@ -349,10 +349,10 @@ pub struct AugmentationDispatchData {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct AugmentationErrorDataCfe0392f {
+pub struct AugmentationErrorData833de8e7 {
     /// The failure, from the closed augmentation code set.
     #[serde(rename = "code")]
-    pub code: enums::AugmentationErrorCode1dbbf543,
+    pub code: enums::AugmentationErrorCode3be7cd69,
     /// What happened, for a person; budget_exceeded carries the computed worst case and the job timeout.
     #[serde(rename = "detail")]
     pub detail: String,
@@ -373,7 +373,7 @@ pub struct AugmentationErrorDataCfe0392f {
     pub members: Vec<serde_json::Value>,
 }
 
-impl AugmentationErrorDataCfe0392f {
+impl AugmentationErrorData833de8e7 {
     /// This record as the refusal a request declares for a status.
     pub fn refusal(status: u16) -> runtime::Refusal {
         runtime::Refusal::of::<Self>(status, &[])
@@ -460,10 +460,10 @@ pub struct AugmentationResultData {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct AugmentationErrorData323f0619 {
+pub struct AugmentationErrorDataBd9648aa {
     /// The failure, from the closed augmentation code set.
     #[serde(rename = "code")]
-    pub code: enums::AugmentationErrorCode9888f52d,
+    pub code: enums::AugmentationErrorCode5e173b11,
     /// What happened, for a person; budget_exceeded carries the computed worst case and the job timeout.
     #[serde(rename = "detail")]
     pub detail: String,
@@ -505,7 +505,7 @@ pub struct AugmentationRunData {
     /// The named failure; present exactly when failed.
     #[serde(rename = "error")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub error: Option<AugmentationErrorData323f0619>,
+    pub error: Option<AugmentationErrorDataBd9648aa>,
     /// ISO-8601 time the state was written; null when none.
     #[serde(rename = "at")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1196,7 +1196,7 @@ pub struct TranscriptionStageData {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MusicKey0965e818 {
+pub struct MusicKeyD4e658cb {
     /// Note name: "C", "G", "Eb", "F#".
     #[serde(rename = "tonic")]
     pub tonic: String,
@@ -1216,7 +1216,7 @@ pub struct TempoPriorData {
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct ChordChange83e2503c {
+pub struct ChordChange161060bf {
     /// The chord symbol, as authored: "Bb", "Dm7", "C/E".
     #[serde(rename = "symbol")]
     pub symbol: String,
@@ -1266,7 +1266,7 @@ pub struct DraftBarData {
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ChartDraftData {
     #[serde(rename = "key")]
-    pub key: MusicKey0965e818,
+    pub key: MusicKeyD4e658cb,
     /// The tempo the draft measured. Never the tempo prior.
     #[serde(rename = "tempo_bpm")]
     pub tempo_bpm: f64,
@@ -1285,7 +1285,7 @@ pub struct ChartDraftData {
     pub downbeat_margin: f64,
     /// In the draft coordinate: start in beats from draft bar 0's downbeat; pickup changes are negative.
     #[serde(rename = "changes")]
-    pub changes: Vec<ChordChange83e2503c>,
+    pub changes: Vec<ChordChange161060bf>,
     /// Confidence beside the changes, aligned by index.
     #[serde(rename = "change_meta")]
     pub change_meta: Vec<DraftChangeMetaData>,

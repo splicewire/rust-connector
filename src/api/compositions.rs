@@ -447,7 +447,7 @@ pub fn augment_composition(
     request.path_arg("id", id)?;
     request.member("brief", &input.brief)?;
     request.query_opt("async", &input.r#async);
-    let mut refusal = types::AugmentationErrorDataCfe0392f::refusal(422);
+    let mut refusal = types::AugmentationErrorData833de8e7::refusal(422);
     refusal.requires("code");
     refusal.requires("detail");
     refusal.requires("stage");
@@ -480,7 +480,7 @@ pub fn augmentation_composition(
     request.path_arg("id", id)?;
     request.query_opt("brief_digest", &input.brief_digest);
     request.query_opt("binding_revision", &input.binding_revision);
-    let mut refusal = types::AugmentationErrorDataCfe0392f::refusal(422);
+    let mut refusal = types::AugmentationErrorData833de8e7::refusal(422);
     refusal.requires("code");
     refusal.requires("detail");
     refusal.requires("stage");

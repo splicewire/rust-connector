@@ -30,9 +30,9 @@ use splicewire_connector::api::auth::CreateLoginInput;
 use splicewire_connector::api::compositions::{
     AugmentationCompositionInput, CreateCompositionInput,
 };
-use splicewire_connector::api::enums::AugmentationErrorCode1dbbf543 as RefusalCode;
+use splicewire_connector::api::enums::AugmentationErrorCode3be7cd69 as RefusalCode;
 use splicewire_connector::api::thread::{CreateThreadInput, ListThreadInput};
-use splicewire_connector::api::types::AugmentationErrorDataCfe0392f as AugmentationRefusal;
+use splicewire_connector::api::types::AugmentationErrorData833de8e7 as AugmentationRefusal;
 use splicewire_connector::{Client, Error, Response};
 
 /// A well-formed id that no thread has.

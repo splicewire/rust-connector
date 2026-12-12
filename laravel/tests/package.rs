@@ -302,11 +302,11 @@ async fn a_faked_refusal_is_the_typed_refusal(app: Application) {
     assert!(matches!(error, Error::Refusal(_)), "{error:?}");
     assert_eq!(error.status(), Some(422));
     let refusal = error
-        .refusal::<types::AugmentationErrorDataCfe0392f>()
+        .refusal::<types::AugmentationErrorData833de8e7>()
         .expect("the declared refusal");
     assert_eq!(
         refusal.code,
-        enums::AugmentationErrorCode1dbbf543::BindingAbsent
+        enums::AugmentationErrorCode3be7cd69::BindingAbsent
     );
     assert_eq!(refusal.detail, "No Arranger is bound for this tenant.");
     http.assert_sent_count(1);

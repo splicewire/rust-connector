@@ -102,7 +102,7 @@ a test: the README says how. Run it only against a fresh install or a worktree h
 signs in, it creates and deletes one thread, and it creates one composition that stays. It must
 never print the token or a response body. It calls the generated `auth`, `thread` and
 `compositions` services and names two generated types, the declared refusal
-`AugmentationErrorDataCfe0392f` and its code `AugmentationErrorCode1dbbf543`, so the checks above
+`AugmentationErrorData833de8e7` and its code `AugmentationErrorCode3be7cd69`, so the checks above
 compile it against the generated code this repo commits. If regenerating renames or removes a
 method or a type it uses, change the example to match and run it again; the proof in
 `splicewire/laravel-beam` (`composer polyglot:rust-client`) leaves `examples/` out when it builds
